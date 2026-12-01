@@ -105,8 +105,21 @@ private:
     void timerCallback() override   // message thread
     {
         if (awaiting && juce::Time::getMillisecondCounterHiRes() - sentMs > 5000.0)
-            finish (false, "No acknowledgement from the device (timeout) at packet " + juce::String ((int) next)
-                           + ". The device may now need a Dashboard/BLE reflash to recover.");
+        {
+            // Every packet is ACK-gated, so a timeout at packet 0 means the device never even accepted the
+            // first packet: NOTHING was committed and it is in exactly the state it was before. Say so, rather
+            // than scaring the user with the "may need a reflash" line (which only applies mid-stream, where a
+            // partial image really has been written).
+            if (next == 0)
+                finish (false, "The device never acknowledged the first packet, so NOTHING was written - it is "
+                               "in exactly the same state as before. Check the cable and that the target is a "
+                               "directly-connected Lightpad or Seaboard Block (a DNA-attached Control Block "
+                               "can't be flashed this way), then try again.");
+            else
+                finish (false, "No acknowledgement from the device (timeout) at packet " + juce::String ((int) next)
+                               + " of " + juce::String ((int) msgs.size()) + ". The image may be partially written - "
+                               "the device may now need a Dashboard/BLE reflash to recover.");
+        }
     }
 
     void finish (bool ok, juce::String message)
@@ -187,6 +200,21 @@ public:
                  + (batteryOkToFlash() ? "" : juce::String ("  - LOW. ROLI needs a higher charge (or a charger) to flash safely.")));
         if (cluster > 1)
             logLine ("Note: " + juce::String (cluster) + " blocks are chained - this flashes ONLY the selected block; the others are left untouched.");
+
+        // A Control Block (Live / Loop / Touch / Developer) is a DNA slave: no USB of its own, reached only
+        // THROUGH the Lightpad/Seaboard host it's snapped onto. GRAB's flasher drives the USB master block, so
+        // a slave never acknowledges the stream (it times out at packet 0). Disable flashing for it and explain
+        // the real route, rather than letting the user burn repeated packet-0 timeouts.
+        if (block != nullptr && ! block->isMasterBlock())
+        {
+            targetUnsupported = true;
+            logLine ("");
+            logLine ("This is a DNA-attached Control Block (Live / Loop / Touch) - it has no USB of its own and "
+                     "can't be flashed directly. To update it, flash the Lightpad or Seaboard Block it's snapped "
+                     "onto (ROLI Dashboard pushes firmware to the attached control blocks along with the host). "
+                     "Flashing is disabled for this target.");
+        }
+
         logLine ("");
         logLine (product.isNotEmpty()
                      ? "Pick a source: download the latest signed image from ROLI (uses your signed-in ROLI Connect), or choose a local .syx / .syx.zip."
@@ -357,7 +385,7 @@ private:
     {
         const bool haveImage = image != nullptr && image->ok();
         const bool allowed = haveImage && (matchOk || overrideToggle.getToggleState());
-        flashBtn.setEnabled (allowed && engine == nullptr);
+        flashBtn.setEnabled (allowed && engine == nullptr && ! targetUnsupported);
     }
 
     //== confirm + flash =======================================================
@@ -464,6 +492,7 @@ private:
     std::unique_ptr<grab::FirmwareImage> image;
     juce::String expected;
     bool matchOk = false;
+    bool targetUnsupported = false;   // true for a DNA-slave Control Block (can't be flashed directly)
 
     std::shared_ptr<BlocksFlashEngine> engine;
     double progressValue = 0.0;
