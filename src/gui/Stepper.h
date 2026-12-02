@@ -9,6 +9,7 @@
 #include "Theme.h"
 
 #include <functional>
+#include <memory>
 #include <utility>
 
 namespace grab
@@ -86,6 +87,15 @@ public:
         setValue (scrubStart - juce::roundToInt ((float) e.getDistanceFromDragStartY() * rate), true);
     }
 
+    void mouseDoubleClick (const juce::MouseEvent& e) override
+    {
+        // Double-click the number (not the +/- zones) to type a value - issue #48's request. A double-click
+        // on a +/- button just lands as two single steps (handled by mouseDown), never an edit or a reset.
+        if (e.mods.isRightButtonDown()) return;
+        if (e.x >= btnW && e.x <= getWidth() - btnW)
+            beginEdit();
+    }
+
     bool keyPressed (const juce::KeyPress& k) override
     {
         if (k == juce::KeyPress::upKey   || k == juce::KeyPress::rightKey) { setValue (value + 1, true); return true; }
@@ -93,7 +103,66 @@ public:
         return false;
     }
 
+    void resized() override
+    {
+        if (editor != nullptr)
+            editor->setBounds (getLocalBounds().reduced (btnW + 2, 2));
+    }
+
 private:
+    // Inline numeric entry (double-click). Typing sets a value directly and fast, and gives the control a
+    // keyboard path; the typed number is clamped to [min,max] like every other change (issue #48).
+    void beginEdit()
+    {
+        if (editor != nullptr) return;
+        editing = true;
+        editor = std::make_unique<juce::TextEditor>();
+        addAndMakeVisible (*editor);
+        editor->setJustification (juce::Justification::centred);
+        editor->setInputRestrictions (4, "0123456789");
+        editor->setFont (grab::theme::type::font (grab::theme::type::Role::control));
+        editor->setColour (juce::TextEditor::backgroundColourId,      grab::theme::wellHover);
+        editor->setColour (juce::TextEditor::textColourId,            grab::theme::ink);
+        editor->setColour (juce::TextEditor::outlineColourId,         grab::theme::accent);
+        editor->setColour (juce::TextEditor::focusedOutlineColourId,  grab::theme::accent);
+        editor->setColour (juce::CaretComponent::caretColourId,       grab::theme::ink);
+        editor->setBounds (getLocalBounds().reduced (btnW + 2, 2));
+        editor->setText (juce::String (value), false);
+        editor->onReturnKey = [this] { finishEdit (true); };
+        editor->onEscapeKey = [this] { finishEdit (false); };
+        editor->onFocusLost = [this] { finishEdit (true); };
+        editor->selectAll();
+        editor->grabKeyboardFocus();
+    }
+
+    void finishEdit (bool apply)
+    {
+        if (! editing) return;         // a second trigger (focus lost after Return/Escape) is a no-op
+        editing = false;
+
+        int  v = value;
+        bool hasText = false;
+        if (editor != nullptr)
+        {
+            const auto t = editor->getText().trim();
+            hasText = t.isNotEmpty();
+            v = t.getIntValue();
+            editor->setVisible (false);
+        }
+
+        // Destroy the editor off the current callback (it may be running from the editor's own
+        // onFocusLost), then apply the clamped value.
+        juce::Component::SafePointer<Stepper> safe (this);
+        juce::MessageManager::callAsync ([safe, v, apply, hasText]
+        {
+            if (safe == nullptr) return;
+            safe->editor.reset();
+            if (apply && hasText) safe->setValue (v, true);
+            safe->grabKeyboardFocus();
+            safe->repaint();
+        });
+    }
+
     void drawSign (juce::Graphics& g, juce::Rectangle<int> cell, bool plus, bool enabled)
     {
         using namespace grab::theme;
@@ -108,6 +177,9 @@ private:
     int btnW = 32;
     bool hover = false, scrubbing = false;
     int scrubStart = 0;
+
+    std::unique_ptr<juce::TextEditor> editor;   // inline numeric entry, shown on double-click
+    bool editing = false;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (Stepper)
 };
