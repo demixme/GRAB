@@ -109,6 +109,21 @@ inline void applyConfigOverrides (roli::Block::ConfigMetaData& meta)
             return;
         }
 
+        case roli::BlocksProtocol::mode:
+        {
+            // Lightpad Note Grid "Mode" (id 20) is the grid SIZE: value N lays out an N x N pad grid
+            // (ROLI's Note app and the third-party Block Dashboard both list 5x5 / 4x4 / 3x3 / 2x2; value 1
+            // is a single pad - matching issue #48's "single-note play" patch, whose mode = 1). The library
+            // ships it as a bare integer 1..5, so show the named grid size instead of a lone number.
+            static const char* const gridNames[] = { "1x1", "2x2", "3x3", "4x4", "5x5" };
+            const int count = (int) (sizeof (gridNames) / sizeof (gridNames[0]));
+            meta.type  = CT::options;
+            meta.range = { 1, count };   // value N -> index N-1 -> "NxN"
+            for (int i = 0; i < roli::Block::ConfigMetaData::numOptionNames; ++i)
+                meta.optionNames[i] = (i < count) ? juce::String (gridNames[i]) : juce::String();
+            return;
+        }
+
         case roli::BlocksProtocol::mode0_colorType:
         case roli::BlocksProtocol::mode1_colorType:
         case roli::BlocksProtocol::mode2_colorType:

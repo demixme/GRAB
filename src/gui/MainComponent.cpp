@@ -311,7 +311,12 @@ void ConfigRow::mouseDown (const juce::MouseEvent& e)
 
 void ConfigRow::mouseDoubleClick (const juce::MouseEvent&)
 {
-    resetToDevice();   // double-click also resets
+    // The integer Stepper owns its own double-click (opens an inline editor on the number; a fast double-tap
+    // on +/- is just two steps). Don't also reset it here, or a quick second click snapped the value back to
+    // the device value - issue #48's "Slide CC resets to 74". Right-click still resets any row.
+    if (useStepper && control == &intStepper)
+        return;
+    resetToDevice();   // double-click resets other controls
 }
 
 void ConfigRow::resetToDevice()
