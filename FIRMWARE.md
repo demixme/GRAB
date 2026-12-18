@@ -203,7 +203,10 @@ The RISE `.syx` is streamed **verbatim over USB** after the RISE is put into **b
 mode physically** — connect USB and **hold both octave-shift buttons while switching it on**.
 In bootloader mode the RISE enumerates with a distinct USB identity (**PID_0200**, vs
 **PID_0210** for the normal running app); the bootloader does *not* answer the app-protocol
-identify (`F0 00 21 10 78 3F F7`), so silence there is expected in this state.
+identify (`F0 00 21 10 78 3F F7`), so silence there is expected in this state. **Caveat:**
+PID_0200 usually means bootloader but is **not proof** — the MAIN app picks its USB descriptor
+from model-select straps (PA10/PA11, PA15), and on a unit whose first probe misreads, the
+*running* app can also present PID_0200 (Zach's RISE 2 RE, 2026-11-16).
 
 The protocol was confirmed by a RISE 2 (2.0.2) update capture + a disassembly of ROLI
 Dashboard 4.7.2's RISE updater, contributed on
@@ -215,7 +218,9 @@ Dashboard 4.7.2's RISE updater, contributed on
 - **Ack-paced.** The device replies `F0 00 21 10 79 F7` to **every `0x47`** message (data
   block and sync). The two **`0x48` end-of-image messages get no reply.** Progress is reported
   as `F0 00 21 10 50 <page> 78 F7` (the `0x78` RISE dialect), counting pages committed —
-  up to `0x63` (99 pages) for 2.0.2.
+  up to `0x63` (99 pages) for 2.0.2. **(Possibly the *degraded* endpoint — see the "flash
+  signatures" note below: a healthy update may run to page `0x78` with a ~4 s restart, vs
+  `0x63`/~17 s here.)**
 - **Two images, bracketed by the two `0x48` markers:** `aid:1` = MAIN (RISE STM32 main app),
   `aid:2` = SUB (RISE SUB, an STM32F0 co-processor). A long **~93 s stall** sits at the
   MAIN-end → SUB-accept boundary; the last progress markers arrive ~5 s after the final
@@ -232,6 +237,27 @@ the app *does* launch, then dies in ~1 ms from an STM32 power-supervisor (PVD) t
 pointing to a **hardware power-subsystem fault, not a firmware/flash problem**. A MIDI capture
 of one Dashboard update on a *working* RISE 2 (with notes on the LED/power-button behaviour
 during and after) would settle it.
+
+**Independent corroboration — the PB12 mechanism (Zach, 2026-11-16).** A separate RISE 2 (2.0.2)
+"all-white" brick RE pins that ~1 ms PVD death to a specific GPIO. **Stock 2.0.2 leaves PB12 an
+input** — SystemInit's GPIOB MODER literal is `0x00A0000F` (at `0x08011C38`) and the RISE2 path
+only ORs in `0x140AAA80`, never touching PB12. With PB12 floating, the chip's 2.9 V supervisor
+trips 0.35–0.7 ms after the first instruction (chip dead ~1 ms after launch) — exactly the issue-#42
+boot death, now with a named pin. **Holding PB12 low as an *output* keeps the supply up** (an
+internal pull-down is not enough; it is not a start-up surge that can be soft-started — releasing
+PB12 ten seconds into normal running also kills it in ~2 s). A recovery image that boots = stock
+2.0.2 MAIN + a reset-vector stub driving PB12 low + the MODER literal patched to `0x01A0000F` so
+SystemInit keeps PB12 an output; it then enumerates, answers Dashboard and plays (lower two octaves
+only on that unit — possibly separate sensor-board damage). **Still open:** whether PB12 floating is
+the root fault or PB12 is a line a healthy power-controller should be holding low.
+
+Zach also separates two **flash signatures**: a *healthy* update (entered via the octave-button
+bootloader gesture) runs progress to page **`0x78`** and restarts **~4 s** after the last message,
+whereas flashing from the **all-white** state stops at **`0x63`** and restarts **~17 s**. That makes
+our issue-#42 capture above (`0x63` / ~17 s / ~93 s MAIN→SUB stall) match the **degraded** signature,
+not a confirmed-healthy one — so a capture from a known-good RISE 2 is still the missing piece.
+(Caveat: page count also depends on the *image*, so `0x78` vs `0x63` could be two different images —
+compare the two decoded logs before concluding.)
 
 ## ROLI's own recovery method + firmware history (support forum)
 
