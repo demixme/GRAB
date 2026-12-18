@@ -379,6 +379,70 @@ operate the device (and change settings on it) → **Save to file** → attach t
 an issue. That recording is the raw material for adding support; the `<param>` encoding
 in the tables below still needs confirming against such a capture.
 
+## Seaboard GRAND — microSD card recovery (onboard-Linux restore)
+
+The first-generation Seaboard GRAND is **not a reflashable microcontroller** like a BLOCK or RISE —
+it is a small embedded-Linux computer (an i.MX6 Quad **Voipac "REX" computer-on-module**, U-Boot
+2014, Buildroot, with the Equator sound engine running onboard). **Nothing GRAB does over MIDI can
+repair it**, because its fault is in the onboard OS/data, not in any settings the `0x78` dialect
+reaches. GRAB can still read a GRAND's identity and settings; it cannot restore the engine.
+
+### The dead-engine wire signature (how to recognise it)
+A healthy GRAND answers the identify `F0 00 21 10 78 3F F7` with its `0x78 3A` reply (the live-settings
+dump decoded above — the serial sits at **offset 14**, `SBG-…`). The `3A` is produced by the **onboard
+engine**. A GRAND whose engine never comes up answers the identify with **only a pitch-bend reset
+`E0 00 40` and never sends the `3A`** — the keybed↔USB-MIDI bridge is alive but the engine is not.
+Symptoms owners report: **sound-dial LED spins indefinitely**, not recognised by Dashboard/Equator,
+but still usable as a USB-MIDI controller. (Confirmed from maximaliks-hub's teardown + wire capture,
+issue #6 — an independent cross-check of the engine-down diagnosis.)
+
+### ROLI's own fix: re-image two microSD cards
+Behind the sound dial the GRAND carries a REX module and **two microSD slots** (CN4 = SD1 top,
+CN11 = SD2 bottom). **Luminary ROLI's official 2021 repair** — published to owners as *"Seaboard GRAND
+Repair Procedure"* + *"Rewriting Seaboard GRAND microSD Cards"* — is simply to **raw-image both cards**
+from ROLI's disk images. No bootloader entry, no special tooling; a plain block-image write
+(`Win32 Disk Imager` on Windows, `dd … bs=131072` on macOS/Linux).
+
+The two images (release **seaboard-os-2.0.0**), verified here by reading their partition tables:
+
+| Sticker | File | Size | Partition layout (confirmed from MBR) | Role | Slot |
+|---|---|---|---|---|---|
+| **Blue** | `seaboard-os-2.0.0(Blue).data` | 3.85 GB | one FAT32 (type `0x0c`) spanning the card | **Sound package / sample data** | SD1 (CN4, **top**) |
+| **Yellow/White** | `seaboard-os-2.0.0(Yellow).img` | 1.79 GB | FAT32 `Boot grand` 8.4 MB (`u-boot`/`boot.scr`) + Linux rootfs ~1.77 GB (type `0x83`) | **Bootloader + OS** | SD2 (CN11, **bottom**) |
+
+This maps exactly onto a common failure: a **blank SD1** (missing Blue sound package) leaves the OS
+booting but the engine with no library → dial spins forever, MIDI bridge still works. Re-imaging the
+Blue card (and Yellow for a clean OS) restores it.
+
+**SHA-256** (so a download can be verified byte-for-byte before any card is written):
+- Blue `seaboard-os-2.0.0(Blue).data` — `3b110dc67530241a53cff494d3b1c0f543a8c1dd74f5a9bb8c1bf21a81e0309f`
+- Yellow `seaboard-os-2.0.0(Yellow).img` — `cc4eee1392a320b6778f29f6ca916c63a840aab57ce1d22dffcf8aeea9ecb0f4`
+
+### Procedure summary (full steps in ROLI's two PDFs)
+1. Unplug everything; Torx **M4**; remove the 13 countersunk screws (14 mm with brass feet / 12 mm) from
+   the underside, lifting the chassis carefully.
+2. Lift the top chassis near the sound dial and **disconnect the blue sound-dial wire first** — then the
+   top comes off, exposing the GRAND PCB.
+3. **Remove the REX module** (keep its **blue foam heat-sink pad**); cards may be taped down.
+4. Open both SD holders, remove both cards, and **raw-write** each image to a card (any **≥4 GB** microSD;
+   the originals were 4 GB). On Windows, Win32 Disk Imager will later offer to "format" the Linux
+   partition — **always Cancel**, never format.
+5. Reinsert **blue top / yellow bottom**, refit the REX module (2 mm gap, wire tucked under), reconnect the
+   sound-dial wire, reassemble.
+6. Power on: the **sound-dial LED cycles for ~1 minute (a first-boot update/provision pass)**, then settles
+   at the **12 o'clock** position = success. Reconnect over USB; a `3A` identify reply now = recovered.
+   (That ~1-min update pass is almost certainly the same behaviour behind the undocumented centre-button
+   `66 0B` beacon owners have seen — the update path, which needs the data card present to complete.)
+
+### Provenance & distribution
+These images and PDFs are **Luminary/ROLI property**. Luminary discontinued the GRAND, withdrew all
+support and spares, and **published this procedure to owners** telling them to download and write these
+images themselves — so owner self-service is the explicit intent — but the files are still proprietary
+and **must not be publicly re-hosted**. The planned path is a **GRAB-gated recovery flow**: images held
+privately on demix.me, released only through GRAB to verified GRAND owners (connected-device serial, or a
+serial-plate photo approved by the maintainer), with GRAB guiding the write and handing off to a trusted
+imager rather than writing the card itself. The bundle is gitignored in this repo (never committed).
+
 ## ROLI Airwave Expression — first sighting (Oct 2026, not yet probed)
 A macOS auto-explore capture (GRAB 0.1.21) is the first time an **Airwave Expression** has
 connected to GRAB. GRAB saw it as a MIDI **input** (`ROLI Airwave Expression`) but logged
