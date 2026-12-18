@@ -8,6 +8,7 @@
 #include "AirwavePanel.h"
 #include "RoliArchivePanel.h"
 #include "FlashPanel.h"
+#include "GrandRecoveryPanel.h"
 #include "../common/FirmwareApiKey.h"   // account-free firmware X-API-Key (gitignored value)
 #include "GrabPaths.h"
 #include "AirwaveTesterPanel.h"
@@ -680,6 +681,7 @@ MainComponent::MainComponent()
         m.addSeparator();
         m.addItem (3, "Factory reset (presets only)...", block != nullptr);  // Blocks only; confirm dialog follows
         m.addItem (14, "Flash firmware (advanced)...", block != nullptr);     // Blocks only; guided, ACK-gated, confirms first
+        m.addItem (16, "Recover Seaboard GRAND (microSD)...");                // GRAND-only onboard-Linux restore; guided, download+verify, hands off the write
         m.addSeparator();
         juce::PopupMenu airwave;                               // documentation/research; talks to no ROLI device
         airwave.addItem (9,  "About Airwave (documentation)...");
@@ -698,6 +700,7 @@ MainComponent::MainComponent()
                 else if (r == 5) downloadFirmware();
                 else if (r == 15) downloadAllFirmware();
                 else if (r == 14) openDialog (new FlashPanel (block, roliProductName(), (int) writeTargets().size()), "Flash firmware");
+                else if (r == 16) openDialog (new GrandRecoveryPanel (roliProductName()), "Recover Seaboard GRAND");
                 else if (r == 12) openDialog (new RoliArchivePanel (roliProductName()), "Archive my ROLI downloads");
                 else if (r == 6) openDialog (new DiagnosePanel(), "Diagnose connection");
                 else if (r == 8) launchAutoExplore();

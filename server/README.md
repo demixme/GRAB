@@ -77,6 +77,31 @@ Params: `kind=profiles|diagnostics|captures`, `family=` (profiles), `type=`, `fo
 "receivedAt", "record": { …the full submitted JSON… } } ] }`. Nothing de-anonymizes
 the data — serials are already hashed by the client.
 
+## Seaboard GRAND recovery media (`/grab/v1/grand`)
+
+Serves the official Luminary ROLI microSD recovery images to verified GRAND owners. The images
+are **proprietary** — they live **outside the web root** and are never on a public path; set
+`'grandMediaDir' => '/absolute/path/outside/webroot'` in your config, holding
+`seaboard-os-2.0.0(Blue).data` and `seaboard-os-2.0.0(Yellow).img`. See
+[../RISE-GRAND.md](../RISE-GRAND.md) ("microSD card recovery") for the mechanism.
+
+```sh
+# Public manifest (file names, sizes, SHA-256, slot mapping, disclaimer)
+curl -s 'https://demix.me/grab/v1/grand'
+
+# Unlock with a GRAND serial -> per-file download descriptors
+curl -s -X POST 'https://demix.me/grab/v1/grand' \
+  -H 'Content-Type: application/json' --data '{"action":"unlock","serial":"SBG-…"}'
+
+# Download one image (serial re-checked; HTTP Range supported so it can resume)
+curl -L 'https://demix.me/grab/v1/grand?action=download&id=blue&serial=SBG-…' -o blue.data
+```
+
+**Phase 1** (current): the ownership gate is a format-valid `SBG-…` serial — a low-friction
+"prove the pipe" check, honest about the fact the content has no resale value. **Phase 2** will add
+short-lived signed URLs, a serial-plate photo-upload path for fully-dead units, and maintainer
+approval. The SHA-256s in the manifest are the canonical values GRAB verifies every download against.
+
 ## Notes
 - Requires PHP 7.4+ (8.x fine) with PDO MySQL, and MySQL 5.7+/MariaDB 10.2+ for the
   `JSON` columns (swap to `LONGTEXT` in `schema.sql` if your host is older).

@@ -168,6 +168,26 @@ entirely open components. It *does* flash **device firmware**, but only through 
 BLOCKS-only **Flash** panel (match-checked, battery-gated, ACK-gated, brick-warning confirm) — never a
 silent or app-style upload. See [FIRMWARE.md](FIRMWARE.md).
 
+## Seaboard GRAND — onboard-Linux, recoverable by re-imaging two microSD cards
+
+Unlike BLOCKS/RISE (reflashable microcontrollers), the first-gen GRAND is an **embedded-Linux computer**
+(Voipac i.MX6 "REX" module running Equator onboard). When it won't boot — **sound-dial LED spinning
+indefinitely, not seen by Dashboard/Equator, but still works as a USB-MIDI controller** — the fault is
+in the onboard OS/data, **not** anything MIDI can reach. The tell on the wire: it answers the identify
+with only a pitch-bend reset (`E0 00 40`) and never the engine-generated `0x78 3A` dump.
+
+**It is recoverable.** Luminary ROLI's official 2021 repair is to **raw-image two microSD cards** behind
+the sound dial — **Blue** = sound/sample data (SD1/top), **Yellow/White** = bootloader+OS (SD2/bottom),
+release `seaboard-os-2.0.0`. A plain block-image write (`Win32 Disk Imager` / `dd bs=131072`), reinsert
+blue-top/yellow-bottom, first boot runs a ~1-min update pass → dial at 12 o'clock = fixed. Full mechanism,
+partition facts, SHA-256 checksums and the step-by-step are in
+[RISE-GRAND.md](RISE-GRAND.md) ("microSD card recovery").
+
+The images + ROLI's two PDFs are **Luminary/ROLI property** — published to owners for self-service but
+**not for public re-hosting**. The plan is a **GRAB-gated recovery flow** (images on demix.me, released
+only through GRAB to verified owners, GRAB guiding the write and handing off to a trusted imager). The
+recovery bundle is gitignored here and never committed.
+
 ## Airwave — Ultraleap hardware, leased software
 
 - The camera is a pair of **Ultraleap IR 170** modules; it works with **Ultraleap's own SDK**,

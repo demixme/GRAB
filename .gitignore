@@ -40,6 +40,14 @@ __pycache__/
 /.grab-export-token
 *.token
 
+# ROLI/Luminary Seaboard GRAND recovery media (proprietary; never commit/re-host).
+# The 5.6 GB card-replacement bundle + extracted card images and PDFs.
+/Seaboard GRAND microSD Card Replacement.zip
+seaboard-os-*.data
+seaboard-os-*.img
+*GRAND*repair*.pdf
+*Reprogramming*Seaboard*GRAND*.pdf
+
 # ROLI product photos: tracing reference, included for a graphics designer. See the credit
 # note in design/product-photos/README.md (images remain ROLI / reseller property).
 
