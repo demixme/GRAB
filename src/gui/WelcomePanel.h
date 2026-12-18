@@ -1,4 +1,5 @@
-// WelcomePanel — the "how you can help" dialog shown on launch. GRAB is community-driven, so it
+// WelcomePanel — the "how you can help" dialog, opened from Advanced ▸ How you can help (it no
+// longer pops on launch). GRAB is community-driven, so it
 // explains, plainly and device-first, exactly what each kind of device needs and WHERE to click
 // in GRAB to do it. Styled (headings / emphasis / body) for skimming. Reopenable from
 // Advanced ▸ How you can help.

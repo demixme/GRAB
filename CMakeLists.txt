@@ -82,7 +82,11 @@ target_link_libraries(seaprobe PRIVATE
 #   One control per device-reported config item; Save to device; JSON presets.
 # ---------------------------------------------------------------------------
 juce_add_gui_app(GRAB
-    PRODUCT_NAME "GRAB")
+    PRODUCT_NAME "GRAB"
+    # App icon (taskbar/dock/window + embedded exe icon + mac .app .icns). JUCE builds
+    # the per-platform icons from these PNGs. Source + regen: installer/make-icons.py.
+    ICON_BIG   "${CMAKE_CURRENT_SOURCE_DIR}/installer/GRAB-1024.png"
+    ICON_SMALL "${CMAKE_CURRENT_SOURCE_DIR}/installer/GRAB.png")
 
 target_sources(GRAB PRIVATE
     src/gui/Main.cpp
