@@ -48,13 +48,13 @@ public:
         addChildComponent (commands);
         commands.setMultiLine (true);
         commands.setReadOnly (true);
-        commands.setFont (juce::Font (juce::FontOptions (juce::Font::getDefaultMonospacedFontName(), 13.0f, juce::Font::plain)));
+        commands.setFont (juce::Font (juce::FontOptions (juce::Font::getDefaultMonospacedFontName(), 15.0f, juce::Font::plain)));
         commands.setColour (juce::TextEditor::backgroundColourId, grab::theme::windowBg.darker (0.3f));
         commands.setColour (juce::TextEditor::textColourId,       grab::theme::textPrimary);
 
         addAndMakeVisible (status);
         status.setJustificationType (juce::Justification::centredLeft);
-        status.setFont (grab::theme::type::fontAt (14.0f));
+        status.setFont (grab::theme::type::fontAt (15.0f));
         status.setColour (juce::Label::textColourId, grab::theme::textPrimary.withAlpha (0.8f));
 
         addChildComponent (copyBtn);
@@ -64,6 +64,14 @@ public:
         addChildComponent (openFolderBtn);
         openFolderBtn.setButtonText ("Show downloaded files");
         openFolderBtn.onClick = [this] { if (downloadDir.isDirectory()) downloadDir.revealToUser(); };
+
+        addChildComponent (docRepairBtn);
+        docRepairBtn.setButtonText ("Open repair guide (PDF)");
+        docRepairBtn.onClick = [this] { openDoc ("repair"); };
+
+        addChildComponent (docReprogramBtn);
+        docReprogramBtn.setButtonText ("Open reprogramming guide (PDF)");
+        docReprogramBtn.onClick = [this] { openDoc ("reprogram"); };
 
         addAndMakeVisible (backBtn);
         backBtn.setButtonText ("Back");
@@ -109,6 +117,14 @@ public:
         // Step-specific controls occupy the band under the info text.
         if (serialEntry.isVisible())
             serialEntry.setBounds (r.removeFromBottom (30));
+        if (docRepairBtn.isVisible() || docReprogramBtn.isVisible())
+        {
+            auto row = r.removeFromBottom (30);
+            if (docRepairBtn.isVisible())    docRepairBtn.setBounds (row.removeFromLeft (200));
+            row.removeFromLeft (8);
+            if (docReprogramBtn.isVisible()) docReprogramBtn.setBounds (row.removeFromLeft (240));
+            r.removeFromBottom (6);
+        }
         if (copyBtn.isVisible() || openFolderBtn.isVisible())
         {
             auto row = r.removeFromBottom (30);
@@ -118,7 +134,7 @@ public:
             r.removeFromBottom (6);
         }
         if (commands.isVisible())
-            commands.setBounds (r.removeFromBottom (juce::jmin (150, r.getHeight() / 2)));
+            commands.setBounds (r.removeFromBottom (juce::jmin (180, r.getHeight() / 2)));
         r.removeFromBottom (6);
 
         info.setBounds (r);
@@ -128,8 +144,69 @@ private:
     enum class Step { Intro, Download, Write, Hardware, Done };
 
     struct FileEntry { juce::String id, name, role, slot, sha256, downloadUrl; juce::int64 bytes = 0; };
+    struct DocEntry  { juce::String id, name, title, sha256, downloadUrl; juce::int64 bytes = 0; };
 
     static constexpr const char* kEndpoint = "https://demix.me/grab/v1/grand";
+
+    // Minimal incremental SHA-256 (FIPS 180-4) so each download chunk is hashed as it streams —
+    // no separate multi-GB verify pass. POD state is snapshot/restored across chunk retries.
+    struct Sha256
+    {
+        uint32_t h[8] { 0x6a09e667u,0xbb67ae85u,0x3c6ef372u,0xa54ff53au,0x510e527fu,0x9b05688cu,0x1f83d9abu,0x5be0cd19u };
+        uint64_t total = 0; uint8_t buf[64] {}; uint32_t fill = 0;
+        static uint32_t ror (uint32_t x, int n) { return (x >> n) | (x << (32 - n)); }
+        void block (const uint8_t* p)
+        {
+            static const uint32_t k[64] = {
+                0x428a2f98u,0x71374491u,0xb5c0fbcfu,0xe9b5dba5u,0x3956c25bu,0x59f111f1u,0x923f82a4u,0xab1c5ed5u,
+                0xd807aa98u,0x12835b01u,0x243185beu,0x550c7dc3u,0x72be5d74u,0x80deb1feu,0x9bdc06a7u,0xc19bf174u,
+                0xe49b69c1u,0xefbe4786u,0x0fc19dc6u,0x240ca1ccu,0x2de92c6fu,0x4a7484aau,0x5cb0a9dcu,0x76f988dau,
+                0x983e5152u,0xa831c66du,0xb00327c8u,0xbf597fc7u,0xc6e00bf3u,0xd5a79147u,0x06ca6351u,0x14292967u,
+                0x27b70a85u,0x2e1b2138u,0x4d2c6dfcu,0x53380d13u,0x650a7354u,0x766a0abbu,0x81c2c92eu,0x92722c85u,
+                0xa2bfe8a1u,0xa81a664bu,0xc24b8b70u,0xc76c51a3u,0xd192e819u,0xd6990624u,0xf40e3585u,0x106aa070u,
+                0x19a4c116u,0x1e376c08u,0x2748774cu,0x34b0bcb5u,0x391c0cb3u,0x4ed8aa4au,0x5b9cca4fu,0x682e6ff3u,
+                0x748f82eeu,0x78a5636fu,0x84c87814u,0x8cc70208u,0x90befffau,0xa4506cebu,0xbef9a3f7u,0xc67178f2u };
+            uint32_t w[64];
+            for (int i = 0; i < 16; ++i) w[i] = (uint32_t (p[i*4]) << 24) | (uint32_t (p[i*4+1]) << 16) | (uint32_t (p[i*4+2]) << 8) | uint32_t (p[i*4+3]);
+            for (int i = 16; i < 64; ++i)
+            {
+                const uint32_t s0 = ror (w[i-15], 7) ^ ror (w[i-15], 18) ^ (w[i-15] >> 3);
+                const uint32_t s1 = ror (w[i-2], 17) ^ ror (w[i-2], 19) ^ (w[i-2] >> 10);
+                w[i] = w[i-16] + s0 + w[i-7] + s1;
+            }
+            uint32_t a=h[0],b=h[1],c=h[2],d=h[3],e=h[4],f=h[5],g=h[6],hh=h[7];
+            for (int i = 0; i < 64; ++i)
+            {
+                const uint32_t S1 = ror (e,6) ^ ror (e,11) ^ ror (e,25);
+                const uint32_t ch = (e & f) ^ (~e & g);
+                const uint32_t t1 = hh + S1 + ch + k[i] + w[i];
+                const uint32_t S0 = ror (a,2) ^ ror (a,13) ^ ror (a,22);
+                const uint32_t maj = (a & b) ^ (a & c) ^ (b & c);
+                const uint32_t t2 = S0 + maj;
+                hh=g; g=f; f=e; e=d+t1; d=c; c=b; b=a; a=t1+t2;
+            }
+            h[0]+=a; h[1]+=b; h[2]+=c; h[3]+=d; h[4]+=e; h[5]+=f; h[6]+=g; h[7]+=hh;
+        }
+        void update (const void* data, size_t n)
+        {
+            auto* p = static_cast<const uint8_t*> (data); total += n;
+            while (n > 0)
+            {
+                const size_t take = juce::jmin (n, (size_t) (64 - fill));
+                memcpy (buf + fill, p, take); fill += (uint32_t) take; p += take; n -= take;
+                if (fill == 64) { block (buf); fill = 0; }
+            }
+        }
+        juce::String hex()   // finalises (destructive) and returns lowercase hex
+        {
+            const uint64_t bits = total * 8;
+            const uint8_t one = 0x80; update (&one, 1);
+            const uint8_t zero = 0;   while (fill != 56) update (&zero, 1);
+            uint8_t len[8]; for (int i = 0; i < 8; ++i) len[i] = (uint8_t) (bits >> (56 - i * 8)); update (len, 8);
+            char out[65]; for (int i = 0; i < 8; ++i) snprintf (out + i * 8, 9, "%08x", h[i]); out[64] = 0;
+            return juce::String (out);
+        }
+    };
 
     //==============================================================================
     void applyStep()
@@ -138,6 +215,10 @@ private:
         commands.setVisible (false);
         copyBtn.setVisible (false);
         openFolderBtn.setVisible (false);
+        // The gated PDF guides are available once unlocked, on the Write and Hardware steps.
+        const bool showDocs = ! docs.empty() && (step == Step::Write || step == Step::Hardware);
+        docRepairBtn.setVisible (showDocs);
+        docReprogramBtn.setVisible (showDocs);
         backBtn.setEnabled (step != Step::Intro && ! busy);
 
         switch (step)
@@ -212,6 +293,11 @@ private:
             primaryBtn.setEnabled (! busy);
         else
             primaryBtn.setEnabled (! busy);
+
+        copyBtn.setEnabled (! busy);
+        openFolderBtn.setEnabled (! busy);
+        docRepairBtn.setEnabled (! busy);
+        docReprogramBtn.setEnabled (! busy);
     }
 
     //==============================================================================
@@ -322,6 +408,23 @@ private:
             }
             if (! next.empty()) files = std::move (next);
         }
+        // Gated PDFs (repair / reprogramming guides) - owner-only, shown in GRAB via these URLs.
+        if (auto* arr = resp.getProperty ("docs", {}).getArray())
+        {
+            std::vector<DocEntry> next;
+            for (auto& dv : *arr)
+            {
+                DocEntry d;
+                d.id          = dv.getProperty ("id", {}).toString();
+                d.name        = dv.getProperty ("name", {}).toString();
+                d.title       = dv.getProperty ("title", {}).toString();
+                d.sha256      = dv.getProperty ("sha256", {}).toString().toLowerCase();
+                d.bytes       = (juce::int64) (double) dv.getProperty ("bytes", 0);
+                d.downloadUrl = dv.getProperty ("downloadUrl", {}).toString();
+                if (d.id.isNotEmpty() && d.name.isNotEmpty() && d.downloadUrl.isNotEmpty()) next.push_back (d);
+            }
+            docs = std::move (next);
+        }
         if (files.empty()) { setStatusText ("Server unlocked but returned no files - please retry."); return; }
         setStatusText ("Serial accepted. Choose a folder and download the two recovery images.");
         step = Step::Download;
@@ -369,10 +472,10 @@ private:
 
                 const auto dest = outDir.getChildFile (e.name);
                 setStatus (safe, "Downloading " + e.name + " ...");
-                if (! httpDownload (e.downloadUrl, dest, e.bytes, safe)) { setStatus (safe, "Download failed: " + e.name); continue; }
+                juce::String got;
+                if (! httpDownload (e.downloadUrl, dest, e.bytes, safe, &got)) { setStatus (safe, "Download failed: " + e.name); continue; }
 
-                setStatus (safe, "Verifying " + e.name + " ...");
-                const auto got = sha256Of (dest);
+                // Hash was computed while streaming - no separate verify pass needed.
                 if (got.equalsIgnoreCase (e.sha256))
                 {
                     markVerified (safe, e.id);
@@ -399,12 +502,56 @@ private:
         });
     }
 
+    // Fetch a gated PDF (serial-unlocked) into a per-user cache and open it in the system viewer.
+    // The PDFs are Luminary property shown to verified owners through GRAB - they are never on a
+    // public URL. Re-download is skipped when a correct-size copy is already cached.
+    void openDoc (const juce::String& id)
+    {
+        const DocEntry* d = nullptr;
+        for (auto& e : docs) if (e.id == id) { d = &e; break; }
+        if (d == nullptr || d->downloadUrl.isEmpty()) { setStatusText ("Unlock with your serial first to open the guides."); return; }
+        if (busy) return;
+
+        setBusy (true, "Opening " + d->title + " ...");
+        const DocEntry dd = *d;
+        juce::Component::SafePointer<GrandRecoveryPanel> safe (this);
+        std::thread ([safe, dd]
+        {
+            auto cacheDir = juce::File::getSpecialLocation (juce::File::tempDirectory).getChildFile ("GRAB-grand-docs");
+            cacheDir.createDirectory();
+            const auto dest = cacheDir.getChildFile (dd.name);
+
+            bool ok = dest.existsAsFile() && dest.getSize() == dd.bytes;   // cached + right size
+            if (! ok)
+            {
+                juce::String hash;
+                ok = httpDownload (dd.downloadUrl, dest, dd.bytes, safe, &hash) && hash.equalsIgnoreCase (dd.sha256);
+                if (! ok) dest.deleteFile();
+            }
+            juce::MessageManager::callAsync ([safe, ok, dest, dd]
+            {
+                if (auto* p = safe.getComponent())
+                {
+                    p->setBusy (false, {});
+                    if (ok) { dest.startAsProcess(); p->setStatusText ("Opened " + dd.title + " in your PDF viewer."); }
+                    else    { p->setStatusText ("Couldn't open " + dd.title + " - please retry."); }
+                }
+            });
+        }).detach();
+    }
+
     // Chunked HTTP Range download. demix.me's shared hosting caps a single response body at
     // ~1 GB, so a whole-file GET silently truncates a multi-GB image; fetching in bounded Range
     // slices keeps every response small (and gives natural resume). grand.php answers single-range
     // requests with 206 + Content-Range, including offsets past the cap (verified on the live host).
+    //
+    // The SHA-256 is computed inline as bytes stream in (via the incremental Sha256), so there is no
+    // separate multi-GB verify pass afterwards. The hash state is snapshot before each chunk and
+    // restored if that chunk has to be retried, so retries never corrupt it. On success *outHash
+    // (if given) holds the lowercase hex digest of the whole file.
     static bool httpDownload (const juce::String& url, const juce::File& dest, juce::int64 expected,
-                              juce::Component::SafePointer<GrandRecoveryPanel> safe)
+                              juce::Component::SafePointer<GrandRecoveryPanel> safe,
+                              juce::String* outHash = nullptr)
     {
         if (expected <= 0) return false;                 // the GRAND manifest always supplies the size
         const juce::int64 chunk = 256LL * 1024 * 1024;   // 256 MiB - well under the host's ~1 GB cap
@@ -414,6 +561,7 @@ private:
         if (! out.openedOk()) return false;
 
         juce::HeapBlock<char> buf (1 << 16);
+        Sha256 hasher;
         juce::int64 done = 0;
         while (done < expected)
         {
@@ -421,6 +569,7 @@ private:
             const juce::int64 end   = juce::jmin (start + chunk, expected) - 1; // inclusive
             const juce::int64 want  = end - start + 1;
             const juce::String range = "bytes=" + juce::String (start) + "-" + juce::String (end);
+            const Sha256 hashAtChunkStart = hasher;    // POD snapshot to roll back a failed retry
 
             bool chunkOk = false;
             for (int attempt = 0; attempt < 3 && ! chunkOk; ++attempt)
@@ -428,6 +577,7 @@ private:
                 auto* self = safe.getComponent();
                 if (self == nullptr || self->cancel) { out.flush(); dest.deleteFile(); return false; }
 
+                hasher = hashAtChunkStart;             // clean hash state for this (re)try
                 out.setPosition (start);               // (re)write this slice from its start
                 out.truncate();
 
@@ -456,6 +606,7 @@ private:
                     const int n = web.read (buf, (int) juce::jmin ((juce::int64) (1 << 16), want - got));
                     if (n <= 0) { readErr = true; break; }
                     out.write (buf, (size_t) n);
+                    hasher.update (buf, (size_t) n);
                     got += n;
                     setStatusPct (safe, dest.getFileName(), (int) (100.0 * (double) (start + got) / (double) expected));
                 }
@@ -464,15 +615,8 @@ private:
             if (! chunkOk) { out.flush(); dest.deleteFile(); return false; }
         }
         out.flush();
+        if (outHash != nullptr) *outHash = hasher.hex();
         return done == expected;
-    }
-
-    static juce::String sha256Of (const juce::File& f)
-    {
-        juce::FileInputStream in (f);
-        if (! in.openedOk()) return {};
-        juce::SHA256 hash (in);
-        return hash.toHexString().toLowerCase();
     }
 
     //==============================================================================
@@ -578,16 +722,17 @@ private:
     juce::String hardwareText() const
     {
         return juce::String (
-            "Fitting the cards (full steps are in ROLI's repair PDF):\n\n"
-            "1. Unplug everything. With a Torx M4, remove the 13 countersunk screws (and brass feet) from "
-            "the underside and lift the chassis carefully, keywave side up.\n"
-            "2. Lift the top chassis near the sound dial and DISCONNECT the blue sound-dial wire first - "
-            "then the top lifts off, exposing the PCB.\n"
-            "3. Remove the REX module (keep its blue foam heat-sink pad). Cards may be taped down.\n"
-            "4. Fit the written cards: BLUE in the top slot (SD1), YELLOW in the bottom slot (SD2).\n"
-            "5. Refit the REX module (2 mm gap, wire tucked under), reconnect the sound-dial wire, reassemble.\n"
-            "6. Power on: the sound-dial LED cycles for about a minute (a first-boot update pass), then "
-            "settles at the 12 o'clock position = success.");
+            "Fitting the cards - open the repair guide (PDF) below for the full illustrated steps:\n\n"
+            "1.  Unplug everything. With a Torx M4, remove the 13 countersunk screws (and brass feet)\n"
+            "     from the underside, then lift the chassis carefully, keywave side up.\n\n"
+            "2.  Near the sound dial, DISCONNECT the blue sound-dial wire first - the top then lifts\n"
+            "     off, exposing the PCB.\n\n"
+            "3.  Remove the REX module (keep its blue foam heat-sink pad). The cards may be taped down.\n\n"
+            "4.  Fit the written cards:  BLUE -> top slot (SD1),  YELLOW -> bottom slot (SD2).\n\n"
+            "5.  Refit the REX module (2 mm gap, wire tucked under), reconnect the sound-dial wire,\n"
+            "     and reassemble.\n\n"
+            "6.  Power on: the sound-dial LED cycles for about a minute (a first-boot update pass),\n"
+            "     then settles at the 12 o'clock position = success.");
     }
 
     juce::String doneText() const
@@ -624,6 +769,7 @@ private:
     //==============================================================================
     juce::String product, serial, osVersion { "2.0.0" }, disclaimer;
     std::vector<FileEntry> files;
+    std::vector<DocEntry>  docs;
     std::set<juce::String> verified;
     juce::File downloadDir;
 
@@ -632,7 +778,7 @@ private:
 
     juce::Label      title, info, status;
     juce::TextEditor serialEntry, commands;
-    juce::TextButton backBtn, primaryBtn, closeBtn, copyBtn, openFolderBtn;
+    juce::TextButton backBtn, primaryBtn, closeBtn, copyBtn, openFolderBtn, docRepairBtn, docReprogramBtn;
 
     std::unique_ptr<juce::FileChooser> chooser;
     std::thread       worker;
