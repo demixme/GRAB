@@ -12,8 +12,9 @@ return [
     'writeToken' => '',               // optional X-Grab-Token to require on POSTs
     'exportToken' => '',              // set a long random secret to enable GET /export
     'grandMediaDir' => '',            // OPTIONAL override. Absolute path OUTSIDE the web root holding
-                                      // the GRAND recovery images (seaboard-os-2.0.0(Blue).data,
-                                      // seaboard-os-2.0.0(Yellow).img). If left blank, grand.php
+                                      // the GRAND recovery media: the two OS images
+                                      // (seaboard-os-2.0.0(Blue).data, seaboard-os-2.0.0(Yellow).img)
+                                      // and ROLI's two repair PDFs. If left blank, grand.php
                                       // self-resolves to <home>/private/grand-media (dirname(__DIR__,3)
                                       // from grab/v1/), so no config is needed when the images sit
                                       // there. Constant-based configs (a /private/config.php that

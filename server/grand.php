@@ -42,6 +42,26 @@ const GRAND_FILES = [
     ],
 ];
 
+// ROLI's own repair/reprogramming PDFs, gated the same way as the images. These are Luminary
+// property shown to verified owners through GRAB only (never a public path) — do not re-host.
+// They live alongside the images in grandMediaDir. Served by the same download action.
+const GRAND_DOCS = [
+    'repair' => [
+        'id'     => 'repair',
+        'name'   => 'ROLI Seaboard GRAND repair procedure (main).pdf',
+        'title'  => 'GRAND teardown & card-fitting repair guide',
+        'bytes'  => 16019460,
+        'sha256' => 'b014de23f841c35340984c32ee7772fdc6d2605504ea1e671fecb17b0be51b9f',
+    ],
+    'reprogram' => [
+        'id'     => 'reprogram',
+        'name'   => 'Reprogramming Seaboard GRAND microSD Cards.pdf',
+        'title'  => 'Reprogramming the GRAND microSD cards',
+        'bytes'  => 8696269,
+        'sha256' => '5d66998f32707d418c44b83d4938533b4617d1fa5dfe68b0135918428b78818c',
+    ],
+];
+
 const GRAND_DISCLAIMER =
     "These Seaboard GRAND recovery images and procedure are the property of Luminary ROLI Ltd, "
   . "published for owners to self-service discontinued GRAND hardware. Luminary ROLI no longer "
@@ -74,6 +94,15 @@ function grand_manifest(): array
                 'sha256' => $f['sha256'],
             ];
         }, GRAND_FILES)),
+        'docs'       => array_values(array_map(static function (array $d): array {
+            return [
+                'id'     => $d['id'],
+                'name'   => $d['name'],
+                'title'  => $d['title'],
+                'bytes'  => $d['bytes'],
+                'sha256' => $d['sha256'],
+            ];
+        }, GRAND_DOCS)),
     ];
 }
 
@@ -120,10 +149,23 @@ if ($method === 'POST') {
                                    . '&serial=' . rawurlencode($serial),
         ];
     }
+    $docs = [];
+    foreach (GRAND_DOCS as $d) {
+        $docs[] = [
+            'id'          => $d['id'],
+            'name'        => $d['name'],
+            'title'       => $d['title'],
+            'bytes'       => $d['bytes'],
+            'sha256'      => $d['sha256'],
+            'downloadUrl' => $base . '?action=download&id=' . $d['id']
+                                   . '&serial=' . rawurlencode($serial),
+        ];
+    }
     grab_json(200, [
         'ok'        => true,
         'osVersion' => GRAND_OS_VERSION,
         'files'     => $files,
+        'docs'      => $docs,
     ]);
 }
 
@@ -132,8 +174,9 @@ if ($method === 'POST') {
 // ---------------------------------------------------------------------------------------------
 if ($method === 'GET' && $action === 'download') {
     $id = (string) ($_GET['id'] ?? '');
-    if (!isset(GRAND_FILES[$id])) {
-        grab_json(404, ['error' => 'unknown image id']);
+    $entry = GRAND_FILES[$id] ?? GRAND_DOCS[$id] ?? null;   // image OR gated PDF, by id
+    if ($entry === null) {
+        grab_json(404, ['error' => 'unknown download id']);
     }
     if (grand_norm_serial((string) ($_GET['serial'] ?? '')) === '') {
         grab_json(403, ['error' => 'ownership not verified']);
@@ -160,7 +203,7 @@ if ($method === 'GET' && $action === 'download') {
     }
 
     // Whitelisted filename only — never anything from the request.
-    $path = rtrim($dir, '/\\') . DIRECTORY_SEPARATOR . GRAND_FILES[$id]['name'];
+    $path = rtrim($dir, '/\\') . DIRECTORY_SEPARATOR . $entry['name'];
     $real = realpath($path);
     // Confirm the resolved path is still inside the configured media dir.
     $dirReal = realpath($dir);
@@ -169,7 +212,7 @@ if ($method === 'GET' && $action === 'download') {
         grab_json(503, ['error' => 'recovery image not found on server']);
     }
 
-    grand_stream_file($real, GRAND_FILES[$id]['name']);
+    grand_stream_file($real, $entry['name']);
     exit;
 }
 
