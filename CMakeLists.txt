@@ -178,3 +178,54 @@ target_link_libraries(GRAB PRIVATE
     juce::juce_cryptography
     juce::juce_recommended_config_flags
     juce::juce_recommended_warning_flags)
+
+# ---------------------------------------------------------------------------
+# Windows installer (NSIS). Builds a single GRAB-<version>-Windows-Setup.exe that
+# installs GRAB + the two CLI helpers into Program Files with shortcuts and an
+# uninstaller. Unsigned for v1.0 (Authenticode signing wired later). The release
+# workflow builds this; locally, configure then `cmake --build build --target
+# package-windows` (needs NSIS/makensis on PATH or in Program Files).
+# ---------------------------------------------------------------------------
+if(WIN32)
+    find_program(MAKENSIS_EXE makensis
+        HINTS "$ENV{PROGRAMFILES\(x86\)}/NSIS"
+              "C:/Program Files (x86)/NSIS"
+              "C:/Program Files/NSIS")
+
+    set(NSIS_STAGE_DIR  "${CMAKE_BINARY_DIR}/installer/stage")
+    set(NSIS_OUTPUT_DIR "${CMAKE_BINARY_DIR}/installer")
+
+    # NSIS's File/OutFile directives reject forward-slash paths ("no files found"),
+    # so the template gets native (backslash) copies of every path.
+    file(TO_NATIVE_PATH "${NSIS_STAGE_DIR}"           NSIS_STAGE_DIR_WIN)
+    file(TO_NATIVE_PATH "${NSIS_OUTPUT_DIR}"          NSIS_OUTPUT_DIR_WIN)
+    file(TO_NATIVE_PATH "${CMAKE_SOURCE_DIR}/LICENSE" GRAB_NSIS_LICENSE_WIN)
+
+    # Optional branding: emit the icon !defines only when the asset is present,
+    # so the installer builds today (NSIS default icon) and gains branding later
+    # by dropping installer/GRAB.ico into the repo - no template change needed.
+    if(EXISTS "${CMAKE_SOURCE_DIR}/installer/GRAB.ico")
+        file(TO_NATIVE_PATH "${CMAKE_SOURCE_DIR}/installer/GRAB.ico" GRAB_NSIS_ICON_WIN)
+        set(GRAB_NSIS_ICON_BLOCK
+            "!define MUI_ICON \"${GRAB_NSIS_ICON_WIN}\"\n!define MUI_UNICON \"${GRAB_NSIS_ICON_WIN}\"")
+    else()
+        set(GRAB_NSIS_ICON_BLOCK "; (no installer/GRAB.ico present - using the NSIS default icon)")
+    endif()
+
+    configure_file("${CMAKE_SOURCE_DIR}/installer/grab.nsi.in"
+                   "${CMAKE_BINARY_DIR}/installer/grab.nsi" @ONLY)
+
+    if(MAKENSIS_EXE)
+        add_custom_target(package-windows
+            COMMAND ${CMAKE_COMMAND} -E make_directory "${NSIS_STAGE_DIR}"
+            COMMAND ${CMAKE_COMMAND} -E copy "$<TARGET_FILE:GRAB>"      "${NSIS_STAGE_DIR}/GRAB.exe"
+            COMMAND ${CMAKE_COMMAND} -E copy "$<TARGET_FILE:seaprobe>"  "${NSIS_STAGE_DIR}/seaprobe.exe"
+            COMMAND ${CMAKE_COMMAND} -E copy "$<TARGET_FILE:seadecode>" "${NSIS_STAGE_DIR}/seadecode.exe"
+            COMMAND "${MAKENSIS_EXE}" "${CMAKE_BINARY_DIR}/installer/grab.nsi"
+            DEPENDS GRAB seaprobe seadecode
+            VERBATIM
+            COMMENT "Building GRAB Windows installer (NSIS)")
+    else()
+        message(STATUS "NSIS (makensis) not found - the 'package-windows' target is unavailable. Install NSIS to build the Windows installer.")
+    endif()
+endif()

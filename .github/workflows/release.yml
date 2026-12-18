@@ -64,6 +64,16 @@ jobs:
       - name: Build
         run: cmake --build build --config Release --target GRAB seaprobe seadecode --parallel
 
+      - name: Build Windows installer (NSIS, unsigned)
+        if: runner.os == 'Windows'
+        shell: bash
+        run: |
+          set -e
+          # GitHub's windows runners ship NSIS, but install to be safe; CMake finds
+          # makensis via its HINTS (C:/Program Files (x86)/NSIS). Unsigned for v1.0.
+          choco install nsis -y --no-progress || true
+          cmake --build build --config Release --target package-windows
+
       - name: Package
         shell: bash
         run: |
@@ -76,6 +86,9 @@ jobs:
             find build -name 'seaprobe.exe'  -exec cp {} stage/ \;
             find build -name 'seadecode.exe' -exec cp {} stage/ \;
             7z a "dist/GRAB-${tag}-windows.zip" ./stage/*
+            # The signed-later NSIS installer (build/installer/GRAB-<version>-Windows-Setup.exe).
+            cp build/installer/GRAB-*-Windows-Setup.exe dist/ 2>/dev/null \
+              && echo "included NSIS installer" || echo "::warning::NSIS installer not found"
           elif [ "$RUNNER_OS" = "Linux" ]; then
             find build -path '*GRAB_artefacts*'     -name 'GRAB'      -type f -exec cp {} stage/ \;
             find build -path '*seaprobe_artefacts*' -name 'seaprobe'  -type f -exec cp {} stage/ \;
