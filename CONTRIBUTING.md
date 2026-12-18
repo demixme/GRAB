@@ -152,7 +152,7 @@ never a side effect of capturing or browsing:
   deliberate, guarded, owner-confirmed, show-the-bytes design.
 
 ### Repo pointers
-- `PROTOCOL.md` — the BLOCKS SysEx protocol · `RISE-GRAND.md` — RISE 2 / RISE 25 / GRAND.
+- `PROTOCOL.md` — the BLOCKS SysEx protocol · `RISE-GRAND.md` — RISE 2 / RISE 25 · `GRAND.md` — Seaboard GRAND (protocol + microSD recovery).
 - `PIANO.md` — ROLI Piano 49 · `LUMI.md` — Piano M / LUMI Keys.
 - `DEVICE-PROFILES.md` — the self-learn schema + endpoint contract.
 - `tools/CAPTURE-DASHBOARD.md` — the Dashboard-capture how-to.

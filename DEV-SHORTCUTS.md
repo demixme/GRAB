@@ -19,7 +19,7 @@ Implemented in [`src/gui/MainComponent.cpp`](../src/gui/MainComponent.cpp) `keyP
 | **Seaboard RISE** | `Ctrl+Alt+Shift+R` | `⌃⌥⇧R` | Each press toggles **RISE 2 (verified)** ↔ **original RISE**. |
 | **ROLI Piano** (49) | `Ctrl+Alt+Shift+P` | `⌃⌥⇧P` | Simulated Piano config page. Press again to exit. See [PIANO.md](../PIANO.md). |
 | **Piano M / LUMI Keys** (24) | `Ctrl+Alt+Shift+L` | `⌃⌥⇧L` | Four modes' colour scheme + editable key-colour picker. Press again to exit. See [LUMI.md](../LUMI.md). |
-| **Seaboard GRAND** | `Ctrl+Alt+Shift+G` | `⌃⌥⇧G` | GRAND page on the RISE component (4D, 3 pedals), from a synthetic `0x3a`. See [RISE-GRAND.md](../RISE-GRAND.md). |
+| **Seaboard GRAND** | `Ctrl+Alt+Shift+G` | `⌃⌥⇧G` | GRAND page on the RISE component (4D, 3 pedals), from a synthetic `0x3a`. See [GRAND.md](../GRAND.md). |
 | **Lightpad** (+ DNA layout) | `Ctrl+Alt+Shift+B` | `⌃⌥⇧B` | A 5-tile DNA arrangement (incl. a Seaboard Block and a Control block). Press again to exit. |
 | **Control Block** | `Ctrl+Alt+Shift+C` | `⌃⌥⇧C` | Each press cycles the subtype: **Loop → Live → Touch → Developer**. |
 | **BLOCKS app LED preview** | `Ctrl+Alt+Shift+A` | `⌃⌥⇧A` | Opens the app inspector and runs its built-in LED demo. |

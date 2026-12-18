@@ -203,7 +203,7 @@ everything is anonymised and nothing is sent unless you click.
 | **Airwave** | ◻️ out of scope — a host-side camera/gesture controller that only sends MIDI CCs, so there's nothing on the device to configure (GRAB includes Airwave notes + a CC tester under Advanced) |
 | Multiple BLOCKS (DNA-connected cluster) | ✅ the **whole arrangement is drawn** in its real X/Y layout; **click a block to select it**. Identical chained blocks share one config (writes fan out to the chain). **DNA-joined Seaboards over Bluetooth** are detected **live** — drawn touching when joined, apart when separated (over USB only the cabled block is reachable, with a hint to switch to Auto) |
 | Seaboard **RISE 25/49** (original) | ✅ live read/write + ROLI presets — same `0x78`/RPN protocol as the RISE 2, confirmed on a RISE 25 (one caveat: min/max aren't shown — this firmware doesn't report them back) · [RISE-GRAND.md](RISE-GRAND.md) |
-| Seaboard **GRAND** | ✅ supported (v0.1.52) — **4D** (Strike/Glide/Press/Lift, no slide), 3 pedals; its own `0x78`/RPN dialect, fully mapped from Dashboard captures. Read + write for **MIDI mode, channel & count, pitch bend, transpose, glide, pedals**, plus write-only **octave & glide/press tracking** (the GRAND doesn't report those back), and live keyboard touch. Confirmed on a **GRAND 62** (the Stage/Studio-era board). Enormous thanks to **BabeleDunnit** for the captures · [RISE-GRAND.md](RISE-GRAND.md) · [issue #6](../../issues/6) |
+| Seaboard **GRAND** | ✅ supported (v0.1.52) — **4D** (Strike/Glide/Press/Lift, no slide), 3 pedals; its own `0x78`/RPN dialect, fully mapped from Dashboard captures. Read + write for **MIDI mode, channel & count, pitch bend, transpose, glide, pedals**, plus write-only **octave & glide/press tracking** (the GRAND doesn't report those back), and live keyboard touch. Confirmed on a **GRAND 62** (the Stage/Studio-era board). Enormous thanks to **BabeleDunnit** for the captures · [GRAND.md](GRAND.md) · [issue #6](../../issues/6) |
 | ↳ **First Edition GRAND 88** | ⚠️ *not yet confirmed* — the original 88-key GRAND is the older model. On Windows it has been seen to **not answer the ROLI identify at all** (it stays silent, so GRAB can't read it). This isn't a GRAB decode bug — the protocol is the same — but likely older firmware and/or a Windows-MIDI quirk. Use **Windows MIDI Services** (Windows 11 25H2+), close ROLI Dashboard / DAWs, and try the **latest** GRAB; a Mac cleanly separates "Windows problem" from "this firmware". If yours answers, a capture would confirm it for everyone · [issue #14](../../issues/14) |
 
 Got an **unsupported** device? Run GRAB, open **Advanced… ▸ Help add device (auto-explore)**
@@ -446,8 +446,10 @@ block. The GUI writes logs to a per-user dir: `%APPDATA%\GRAB\logs` on Windows,
 ## Documentation
 - [PROTOCOL.md](PROTOCOL.md) — the observed BLOCKS SysEx protocol (framing, checksum,
   config, firmware), each fact marked confirmed-on-device vs from-source.
-- [RISE-GRAND.md](RISE-GRAND.md) — the Seaboard RISE 2 / RISE 25 protocol and the decoded
-  Seaboard GRAND reply + param map.
+- [RISE-GRAND.md](RISE-GRAND.md) — the Seaboard RISE 2 / RISE 25 protocol (the shared `0x78`
+  base the GRAND builds on).
+- [GRAND.md](GRAND.md) — the Seaboard GRAND: its `0x78` protocol differences, the decoded `3A`
+  offset map + param map, config reference, and the microSD-card recovery (onboard-Linux restore).
 - [PIANO.md](PIANO.md) — ROLI Piano 49 notes: connecting on Windows + the config items it reports.
 - [LUMI.md](LUMI.md) — Piano M / LUMI Keys: the captured config frames, hardware results, and how
   per-key lighting works (out of scope for GRAB).

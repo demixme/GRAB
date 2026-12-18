@@ -181,7 +181,8 @@ the sound dial — **Blue** = sound/sample data (SD1/top), **Yellow/White** = bo
 release `seaboard-os-2.0.0`. A plain block-image write (`Win32 Disk Imager` / `dd bs=131072`), reinsert
 blue-top/yellow-bottom, first boot runs a ~1-min update pass → dial at 12 o'clock = fixed. Full mechanism,
 partition facts, SHA-256 checksums and the step-by-step are in
-[RISE-GRAND.md](RISE-GRAND.md) ("microSD card recovery").
+[GRAND.md](GRAND.md) ("microSD card recovery"), and GRAB ships a guided recovery wizard
+(Advanced… ▸ Recover Seaboard GRAND) that downloads + SHA-256-verifies the images and walks the write.
 
 The images + ROLI's two PDFs are **Luminary/ROLI property** — published to owners for self-service but
 **not for public re-hosting**. The plan is a **GRAB-gated recovery flow** (images on demix.me, released
