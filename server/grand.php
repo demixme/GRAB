@@ -139,10 +139,15 @@ if ($method === 'GET' && $action === 'download') {
         grab_json(403, ['error' => 'ownership not verified']);
     }
 
+    // Resolve the media dir from either config style: an array key (standalone config.php) OR a
+    // GRAND_MEDIA_DIR constant (demix.me's ~/private/config.php defines constants, not an array).
     $cfg = grab_config();
     $dir = (string) ($cfg['grandMediaDir'] ?? '');
+    if ($dir === '' && defined('GRAND_MEDIA_DIR')) {
+        $dir = (string) GRAND_MEDIA_DIR;
+    }
     if ($dir === '') {
-        error_log('grand.php: grandMediaDir not configured');
+        error_log('grand.php: grandMediaDir not configured (set array key grandMediaDir or constant GRAND_MEDIA_DIR)');
         grab_json(503, ['error' => 'recovery media not available on this server']);
     }
 
