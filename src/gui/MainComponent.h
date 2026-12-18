@@ -192,7 +192,7 @@ private:
     // Friendly name + formatted value for a config item id (applies overrides + learned names).
     // Passed to the capture tool so device→host config echoes read as "Pressure Sensitivity = 46".
     std::pair<juce::String, juce::String> describeConfig (juce::uint32 item, juce::int32 value) const;
-    void showHelpWanted();   // the "how you can help" dialog (shown on every launch)
+    void showHelpWanted();   // the "how you can help" dialog (opened from Advanced > How you can help)
     void fetchNames (const juce::String& family, const juce::String& type);
     void onNamesFetched (juce::String type, grab::LearnedMap learned);
     void requestConfig();

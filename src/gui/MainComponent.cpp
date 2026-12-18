@@ -689,7 +689,9 @@ MainComponent::MainComponent()
         m.addSubMenu ("Airwave (experimental)", airwave);
         m.addItem (11, "BLOCKS app inspector (experimental)...");   // read a .littlefoot app; preview only for now
         m.addItem (13, "New device art (preview)", true, deviceArtV2);   // phase-1 toggle: designer SVG kit vs drawn art
+        m.addSeparator();
         m.addItem (4, "How you can help...");
+        m.addItem (17, "Donate to GRAB...");         // voluntary donation; opens the demix.me donate page in the browser
         m.showMenuAsync (juce::PopupMenu::Options().withTargetComponent (advancedBtn),
             [this] (int r)
             {
@@ -697,6 +699,15 @@ MainComponent::MainComponent()
                 else if (r == 2) openDialog (new ProbePanel(),  "Active probe");
                 else if (r == 3) factoryReset();
                 else if (r == 4) showHelpWanted();
+                else if (r == 17)   // Donate: open the demix.me donate page (Stripe-backed) in the browser.
+                {                   // GRAB stays free - this is voluntary; no licence, no key, nothing comes back to the app.
+                    juce::PropertiesFile::Options po; po.millisecondsBeforeSaving = 0;
+                    juce::PropertiesFile props (grab::dataDir().getChildFile ("settings.properties"), po);
+                    // Overridable via settings.properties ("donateUrl"); default is the demix.me donate page.
+                    // ?src=grab lets demix.me attribute GRAB donations in their Stripe webhook.
+                    const auto url = props.getValue ("donateUrl", "https://www.demix.me/donate?src=grab");
+                    juce::URL (url).launchInDefaultBrowser();
+                }
                 else if (r == 5) downloadFirmware();
                 else if (r == 15) downloadAllFirmware();
                 else if (r == 14) openDialog (new FlashPanel (block, roliProductName(), (int) writeTargets().size()), "Flash firmware");
@@ -766,7 +777,9 @@ MainComponent::MainComponent()
     setWantsKeyboardFocus (true);   // so the secret RISE-preview shortcut reaches keyPressed
     // Grab focus once the window is on screen, so the shortcut works without clicking first.
     juce::Component::SafePointer<MainComponent> sp (this);
-    juce::MessageManager::callAsync ([sp] { if (sp != nullptr) { sp->grabKeyboardFocus(); sp->showHelpWanted(); } });
+    // No longer pops the "how you can help" dialog on launch (it's reachable any time from
+    // Advanced > How you can help); just take keyboard focus so shortcuts work without a click.
+    juce::MessageManager::callAsync ([sp] { if (sp != nullptr) sp->grabKeyboardFocus(); });
 
     // Logs go to a stable per-user dir (same base as settings.properties), not the
     // current working directory — a Finder/Explorer-launched app has an unpredictable

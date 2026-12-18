@@ -1,0 +1,108 @@
+; GRAB Windows installer (NSIS) - configured from grab.nsi.in by CMake.
+; GRAB is free and open; this installs the standalone app + its two CLI helpers
+; (seaprobe, seadecode) into Program Files, with Start-Menu + Desktop shortcuts and
+; an uninstaller. No licence, no key, no bundled data. Unsigned for v1.0 (SmartScreen
+; will warn on first run until we wire Authenticode signing - tracked separately).
+;
+; All @...@ tokens are substituted by CMake configure_file (see CMakeLists.txt).
+
+Unicode True
+
+!define PRODUCT_NAME      "GRAB"
+!define PRODUCT_VERSION   "@PROJECT_VERSION@"
+!define PRODUCT_PUBLISHER "demix.me"
+!define STAGE_DIR         "@NSIS_STAGE_DIR_WIN@"
+!define OUTPUT_DIR        "@NSIS_OUTPUT_DIR_WIN@"
+!define LICENSE_FILE      "@GRAB_NSIS_LICENSE_WIN@"
+!define UNINST_KEY        "Software\Microsoft\Windows\CurrentVersion\Uninstall\${PRODUCT_NAME}"
+
+Name "${PRODUCT_NAME} ${PRODUCT_VERSION}"
+OutFile "${OUTPUT_DIR}\GRAB-${PRODUCT_VERSION}-Windows-Setup.exe"
+InstallDir "$PROGRAMFILES64\${PRODUCT_PUBLISHER}\${PRODUCT_NAME}"
+InstallDirRegKey HKLM "${UNINST_KEY}" "InstallLocation"
+RequestExecutionLevel admin
+SetCompressor /SOLID lzma
+SetCompressorDictSize 32
+
+!include "MUI2.nsh"
+
+VIProductVersion "@PROJECT_VERSION@.0"
+VIAddVersionKey "ProductName"     "${PRODUCT_NAME}"
+VIAddVersionKey "ProductVersion"  "@PROJECT_VERSION@"
+VIAddVersionKey "CompanyName"     "${PRODUCT_PUBLISHER}"
+VIAddVersionKey "FileDescription" "GRAB Installer"
+VIAddVersionKey "FileVersion"     "@PROJECT_VERSION@"
+VIAddVersionKey "LegalCopyright"  "(C) demix.me"
+
+; Branding: a custom app icon + MUI header/welcome bitmaps are optional. CMake emits
+; the !define lines here only when installer/GRAB.ico (etc.) exist, else a comment.
+@GRAB_NSIS_ICON_BLOCK@
+
+!insertmacro MUI_PAGE_WELCOME
+!define MUI_LICENSEPAGE_CHECKBOX
+!insertmacro MUI_PAGE_LICENSE "${LICENSE_FILE}"
+!insertmacro MUI_PAGE_DIRECTORY
+!insertmacro MUI_PAGE_INSTFILES
+!define MUI_FINISHPAGE_RUN "$INSTDIR\${PRODUCT_NAME}.exe"
+!define MUI_FINISHPAGE_RUN_TEXT "Launch GRAB"
+!insertmacro MUI_PAGE_FINISH
+
+!insertmacro MUI_UNPAGE_CONFIRM
+!insertmacro MUI_UNPAGE_INSTFILES
+!insertmacro MUI_LANGUAGE "English"
+
+; ---- Sections ---------------------------------------------------------------
+
+; Hidden + FIRST: clear a previous install's files from the target folder so an
+; upgrade never leaves a stale exe behind. Only GRAB's own folder + shortcuts.
+Section "-Remove previous version"
+    DetailPrint "Removing any previous GRAB version..."
+    Delete "$INSTDIR\${PRODUCT_NAME}.exe"
+    Delete "$INSTDIR\seaprobe.exe"
+    Delete "$INSTDIR\seadecode.exe"
+    Delete "$DESKTOP\${PRODUCT_NAME}.lnk"
+    Delete "$SMPROGRAMS\${PRODUCT_PUBLISHER}\${PRODUCT_NAME}.lnk"
+SectionEnd
+
+Section "GRAB" SEC_APP
+    SectionIn RO
+    SetOutPath "$INSTDIR"
+    File "/oname=${PRODUCT_NAME}.exe" "${STAGE_DIR}\GRAB.exe"
+    ; CLI helpers used by contributors (offline decode / probe). No shortcuts - run from a terminal.
+    File "${STAGE_DIR}\seaprobe.exe"
+    File "${STAGE_DIR}\seadecode.exe"
+    File "${LICENSE_FILE}"
+
+    CreateShortcut "$DESKTOP\${PRODUCT_NAME}.lnk" \
+        "$INSTDIR\${PRODUCT_NAME}.exe" "" "$INSTDIR\${PRODUCT_NAME}.exe" 0
+    CreateDirectory "$SMPROGRAMS\${PRODUCT_PUBLISHER}"
+    CreateShortcut "$SMPROGRAMS\${PRODUCT_PUBLISHER}\${PRODUCT_NAME}.lnk" \
+        "$INSTDIR\${PRODUCT_NAME}.exe" "" "$INSTDIR\${PRODUCT_NAME}.exe" 0
+
+    WriteUninstaller "$INSTDIR\Uninstall.exe"
+    WriteRegStr HKLM "${UNINST_KEY}" "DisplayName"      "${PRODUCT_NAME} by ${PRODUCT_PUBLISHER}"
+    WriteRegStr HKLM "${UNINST_KEY}" "UninstallString"  "$INSTDIR\Uninstall.exe"
+    WriteRegStr HKLM "${UNINST_KEY}" "QuietUninstallString" "$INSTDIR\Uninstall.exe /S"
+    WriteRegStr HKLM "${UNINST_KEY}" "InstallLocation"  "$INSTDIR"
+    WriteRegStr HKLM "${UNINST_KEY}" "DisplayIcon"      "$INSTDIR\${PRODUCT_NAME}.exe"
+    WriteRegStr HKLM "${UNINST_KEY}" "Publisher"        "${PRODUCT_PUBLISHER}"
+    WriteRegStr HKLM "${UNINST_KEY}" "DisplayVersion"   "${PRODUCT_VERSION}"
+    WriteRegStr HKLM "${UNINST_KEY}" "URLInfoAbout"     "https://demix.me"
+    WriteRegDWORD HKLM "${UNINST_KEY}" "NoModify" 1
+    WriteRegDWORD HKLM "${UNINST_KEY}" "NoRepair" 1
+SectionEnd
+
+; ---- Uninstaller ------------------------------------------------------------
+
+Section "Uninstall"
+    Delete "$INSTDIR\${PRODUCT_NAME}.exe"
+    Delete "$INSTDIR\seaprobe.exe"
+    Delete "$INSTDIR\seadecode.exe"
+    Delete "$INSTDIR\LICENSE"
+    Delete "$INSTDIR\Uninstall.exe"
+    RMDir  "$INSTDIR"
+    Delete "$DESKTOP\${PRODUCT_NAME}.lnk"
+    Delete "$SMPROGRAMS\${PRODUCT_PUBLISHER}\${PRODUCT_NAME}.lnk"
+    RMDir  "$SMPROGRAMS\${PRODUCT_PUBLISHER}"
+    DeleteRegKey HKLM "${UNINST_KEY}"
+SectionEnd

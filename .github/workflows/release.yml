@@ -10,8 +10,12 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: 'Release tag to create/publish (e.g. v0.1.0)'
+        description: 'Release tag / version string (e.g. v1.0.0)'
         required: true
+      dry_run:
+        description: 'Build + package all three installers but do NOT publish a Release (artifacts are attached to the run for inspection)'
+        type: boolean
+        default: false
 
 permissions:
   contents: write   # required to create the release and upload assets
@@ -64,6 +68,16 @@ jobs:
       - name: Build
         run: cmake --build build --config Release --target GRAB seaprobe seadecode --parallel
 
+      - name: Build Windows installer (NSIS, unsigned)
+        if: runner.os == 'Windows'
+        shell: bash
+        run: |
+          set -e
+          # GitHub's windows runners ship NSIS, but install to be safe; CMake finds
+          # makensis via its HINTS (C:/Program Files (x86)/NSIS). Unsigned for v1.0.
+          choco install nsis -y --no-progress || true
+          cmake --build build --config Release --target package-windows
+
       - name: Package
         shell: bash
         run: |
@@ -76,6 +90,9 @@ jobs:
             find build -name 'seaprobe.exe'  -exec cp {} stage/ \;
             find build -name 'seadecode.exe' -exec cp {} stage/ \;
             7z a "dist/GRAB-${tag}-windows.zip" ./stage/*
+            # The signed-later NSIS installer (build/installer/GRAB-<version>-Windows-Setup.exe).
+            cp build/installer/GRAB-*-Windows-Setup.exe dist/ 2>/dev/null \
+              && echo "included NSIS installer" || echo "::warning::NSIS installer not found"
           elif [ "$RUNNER_OS" = "Linux" ]; then
             find build -path '*GRAB_artefacts*'     -name 'GRAB'      -type f -exec cp {} stage/ \;
             find build -path '*seaprobe_artefacts*' -name 'seaprobe'  -type f -exec cp {} stage/ \;
@@ -83,6 +100,18 @@ jobs:
             chmod +x stage/GRAB stage/seaprobe stage/seadecode 2>/dev/null || true
             # tar.gz preserves the executable bit (a plain zip would drop it).
             tar -czf "dist/GRAB-${tag}-linux.tar.gz" -C stage .
+            # --- AppImage: single-file portable app (download, chmod +x, run) ---
+            grabbin="$(find build -path '*GRAB_artefacts*' -name 'GRAB' -type f | head -1)"
+            printf '%s\n' '[Desktop Entry]' 'Type=Application' 'Name=GRAB' 'Exec=GRAB' \
+                          'Icon=GRAB' 'Categories=AudioVideo;Audio;' 'Terminal=false' > GRAB.desktop
+            wget -q https://github.com/linuxdeploy/linuxdeploy/releases/download/continuous/linuxdeploy-x86_64.AppImage
+            chmod +x linuxdeploy-x86_64.AppImage
+            export APPIMAGE_EXTRACT_AND_RUN=1 VERSION="${tag}"
+            # linuxdeploy builds the AppDir, bundles GRAB's shared-lib deps, writes AppRun,
+            # and packs the AppImage. Icon name (GRAB.png) matches Icon=GRAB in the .desktop.
+            ./linuxdeploy-x86_64.AppImage --appdir AppDir \
+              -e "$grabbin" -d GRAB.desktop -i installer/GRAB.png --output appimage
+            mv GRAB*x86_64.AppImage "dist/GRAB-${tag}-x86_64.AppImage"
           else
             app="$(find build -maxdepth 6 -name 'GRAB.app' -type d | head -1)"
             if [ -n "$app" ]; then
@@ -94,10 +123,28 @@ jobs:
             find build -maxdepth 4 -name 'seadecode' -type f -exec cp {} stage/ \;
             # ditto preserves the .app bundle + resource forks inside the zip.
             ditto -c -k --sequesterRsrc --keepParent stage "dist/GRAB-${tag}-macos.zip"
+            # --- .dmg: the familiar "drag GRAB.app to Applications" installer ---
+            if [ -n "$app" ]; then
+              dmgroot="$(mktemp -d)"
+              cp -R "$app" "$dmgroot/GRAB.app"
+              ln -s /Applications "$dmgroot/Applications"
+              hdiutil create -volname "GRAB" -srcfolder "$dmgroot" -ov -format UDZO \
+                "dist/GRAB-${tag}-macOS.dmg"
+            fi
           fi
           ls -la dist
 
+      # Always attach the built artifacts to the run, so a dry run (and a real one)
+      # leaves the installers downloadable from the Actions page for inspection.
+      - name: Upload installers as workflow artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: GRAB-${{ matrix.name }}
+          path: dist/*
+          if-no-files-found: warn
+
       - name: Publish to GitHub Release
+        if: github.event.inputs.dry_run != 'true'
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
