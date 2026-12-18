@@ -139,15 +139,23 @@ if ($method === 'GET' && $action === 'download') {
         grab_json(403, ['error' => 'ownership not verified']);
     }
 
-    // Resolve the media dir from either config style: an array key (standalone config.php) OR a
-    // GRAND_MEDIA_DIR constant (demix.me's ~/private/config.php defines constants, not an array).
+    // Resolve the media dir. An explicit override wins — an array key grandMediaDir (standalone
+    // config.php) OR a GRAND_MEDIA_DIR constant (a /private/config.php that define()s rather than
+    // returns). If neither is set, self-resolve relative to this script's home the same way the
+    // releases dir is anchored: grand.php lives at <home>/htdocs/grab/v1/, so dirname(__DIR__, 3)
+    // is <home>. That avoids a hand-entered absolute path and the FTP-chroot confusion it invites
+    // (FTP shows the dir as /private/grand-media, but PHP needs the real <home>/private/grand-media).
     $cfg = grab_config();
     $dir = (string) ($cfg['grandMediaDir'] ?? '');
     if ($dir === '' && defined('GRAND_MEDIA_DIR')) {
         $dir = (string) GRAND_MEDIA_DIR;
     }
     if ($dir === '') {
-        error_log('grand.php: grandMediaDir not configured (set array key grandMediaDir or constant GRAND_MEDIA_DIR)');
+        $dir = dirname(__DIR__, 3) . '/private/grand-media'; // computed default (no config needed)
+    }
+    if (realpath($dir) === false || !is_dir($dir)) {
+        error_log('grand.php: media dir not found: ' . $dir
+            . ' (override with grandMediaDir / GRAND_MEDIA_DIR, or place the images at <home>/private/grand-media)');
         grab_json(503, ['error' => 'recovery media not available on this server']);
     }
 

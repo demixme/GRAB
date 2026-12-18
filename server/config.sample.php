@@ -11,10 +11,12 @@ return [
     'pass'       => 'CHANGE_ME',
     'writeToken' => '',               // optional X-Grab-Token to require on POSTs
     'exportToken' => '',              // set a long random secret to enable GET /export
-    'grandMediaDir' => '',            // absolute path OUTSIDE the web root holding the GRAND
-                                      // recovery images (seaboard-os-2.0.0(Blue).data,
-                                      // seaboard-os-2.0.0(Yellow).img). Enables GET /grand download.
-                                      // Constant-based configs (e.g. a /private/config.php that
+    'grandMediaDir' => '',            // OPTIONAL override. Absolute path OUTSIDE the web root holding
+                                      // the GRAND recovery images (seaboard-os-2.0.0(Blue).data,
+                                      // seaboard-os-2.0.0(Yellow).img). If left blank, grand.php
+                                      // self-resolves to <home>/private/grand-media (dirname(__DIR__,3)
+                                      // from grab/v1/), so no config is needed when the images sit
+                                      // there. Constant-based configs (a /private/config.php that
                                       // define()s DB_* rather than returning an array) can instead
                                       // define('GRAND_MEDIA_DIR', '/home/.../private/grand-media');
 ];
