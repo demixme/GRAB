@@ -83,7 +83,7 @@ Serves the official Luminary ROLI microSD recovery images to verified GRAND owne
 are **proprietary** — they live **outside the web root** and are never on a public path; set
 `'grandMediaDir' => '/absolute/path/outside/webroot'` in your config, holding
 `seaboard-os-2.0.0(Blue).data` and `seaboard-os-2.0.0(Yellow).img`. See
-[../RISE-GRAND.md](../RISE-GRAND.md) ("microSD card recovery") for the mechanism.
+[../GRAND.md](../GRAND.md) ("microSD card recovery") for the mechanism.
 
 ```sh
 # Public manifest (file names, sizes, SHA-256, slot mapping, disclaimer)
