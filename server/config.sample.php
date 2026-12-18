@@ -14,6 +14,9 @@ return [
     'grandMediaDir' => '',            // absolute path OUTSIDE the web root holding the GRAND
                                       // recovery images (seaboard-os-2.0.0(Blue).data,
                                       // seaboard-os-2.0.0(Yellow).img). Enables GET /grand download.
+                                      // Constant-based configs (e.g. a /private/config.php that
+                                      // define()s DB_* rather than returning an array) can instead
+                                      // define('GRAND_MEDIA_DIR', '/home/.../private/grand-media');
 ];
 
 // (B) Reuse your existing private credentials so no secrets live in the web root.
