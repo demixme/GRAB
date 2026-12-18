@@ -1,4 +1,4 @@
-// GrandRecoveryPanel — "Recover Seaboard GRAND (microSD)" (Advanced ▸).
+// GrandRecoveryPanel - "Recover Seaboard GRAND (microSD)" (Advanced >).
 //
 // A first-gen Seaboard GRAND is an onboard-Linux device (Voipac i.MX6 "REX" module, Equator onboard),
 // NOT a MIDI-reflashable MCU. When its engine won't come up (sound-dial LED spins forever, not seen by
@@ -7,7 +7,7 @@
 //
 // This panel guides the owner through it: verify GRAND ownership (a serial unlock), download + checksum
 // the official images from demix.me, then HAND OFF the actual card write to a trusted imager (it never
-// writes a raw disk itself — picking the wrong device would wipe the user's own drive). It also walks the
+// writes a raw disk itself - picking the wrong device would wipe the user's own drive). It also walks the
 // teardown/reassembly. BLOCKS/RISE firmware flashing is the separate FlashPanel; this is GRAND-only.
 //
 // Phase 1: ownership = a format-valid GRAND serial typed from the unit's plate. Phase 2 adds signed URLs,
@@ -39,7 +39,7 @@ public:
         info.setFont (grab::theme::type::fontAt (15.0f));
 
         addChildComponent (serialEntry);
-        serialEntry.setTextToShowWhenEmpty ("GRAND serial (SBG-…), from the plate on the unit",
+        serialEntry.setTextToShowWhenEmpty ("GRAND serial (SBG-...), from the plate on the unit",
                                             grab::theme::textPrimary.withAlpha (0.45f));
         serialEntry.setFont (grab::theme::type::fontAt (15.0f));
         serialEntry.setInputRestrictions (24, "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-");
@@ -143,7 +143,7 @@ private:
         switch (step)
         {
             case Step::Intro:
-                title.setText ("Recover Seaboard GRAND — before you start", juce::dontSendNotification);
+                title.setText ("Recover Seaboard GRAND - before you start", juce::dontSendNotification);
                 info.setText (introText(), juce::dontSendNotification);
                 serialEntry.setVisible (true);
                 primaryBtn.setButtonText ("Verify & continue");
@@ -189,7 +189,7 @@ private:
         {
             case Step::Intro:
                 serial = normaliseSerial (serialEntry.getText());
-                if (serial.isEmpty()) { setStatusText ("That doesn't look like a GRAND serial (expected SBG-…)."); return; }
+                if (serial.isEmpty()) { setStatusText ("That doesn't look like a GRAND serial (expected SBG-...)."); return; }
                 unlockAndAdvance();
                 break;
 
@@ -272,7 +272,7 @@ private:
         juce::Component::SafePointer<GrandRecoveryPanel> safe (this);
         std::thread ([safe, s]
         {
-            // Build the JSON POST body { "action":"unlock", "serial":"…" }.
+            // Build the JSON POST body { "action":"unlock", "serial":"..." }.
             juce::DynamicObject::Ptr o = new juce::DynamicObject();
             o->setProperty ("action", "unlock");
             o->setProperty ("serial", s);
@@ -303,7 +303,7 @@ private:
                                      : ("Server declined: " + (err.isNotEmpty() ? err : juce::String ("HTTP ") + juce::String (code))));
             return;
         }
-        // Rebuild the file list from the unlock response — it carries every field (name/role/slot/
+        // Rebuild the file list from the unlock response - it carries every field (name/role/slot/
         // bytes/sha256/downloadUrl), so this works even if the earlier public-manifest GET failed.
         if (auto* arr = resp.getProperty ("files", {}).getArray())
         {
@@ -322,7 +322,8 @@ private:
             }
             if (! next.empty()) files = std::move (next);
         }
-        if (files.empty()) { setStatusText ("Server unlocked but returned no files — please retry."); return; }
+        if (files.empty()) { setStatusText ("Server unlocked but returned no files - please retry."); return; }
+        setStatusText ("Serial accepted. Choose a folder and download the two recovery images.");
         step = Step::Download;
         applyStep();
     }
@@ -380,7 +381,7 @@ private:
                 else
                 {
                     dest.deleteFile();
-                    setStatus (safe, "Checksum mismatch on " + e.name + " — deleted. Please retry.");
+                    setStatus (safe, "Checksum mismatch on " + e.name + " - deleted. Please retry.");
                 }
             }
             const int total = (int) jobs->size();
@@ -391,43 +392,79 @@ private:
                     p->setBusy (false, {});
                     p->setStatusText (okCount == total
                         ? "All " + juce::String (total) + " images downloaded and checksum-verified."
-                        : "Verified " + juce::String (okCount) + " of " + juce::String (total) + " — retry to finish.");
+                        : "Verified " + juce::String (okCount) + " of " + juce::String (total) + " - retry to finish.");
                     p->applyStep();
                 }
             });
         });
     }
 
-    // Streamed download (HTTP Range not needed here — a fresh GET each attempt), progress + cancel.
+    // Chunked HTTP Range download. demix.me's shared hosting caps a single response body at
+    // ~1 GB, so a whole-file GET silently truncates a multi-GB image; fetching in bounded Range
+    // slices keeps every response small (and gives natural resume). grand.php answers single-range
+    // requests with 206 + Content-Range, including offsets past the cap (verified on the live host).
     static bool httpDownload (const juce::String& url, const juce::File& dest, juce::int64 expected,
                               juce::Component::SafePointer<GrandRecoveryPanel> safe)
     {
-        juce::WebInputStream web (juce::URL (url), false);
-        web.withExtraHeaders ("User-Agent: GRAB");
-        web.withConnectionTimeout (20000);
-        web.withNumRedirectsToFollow (6);
-        if (! web.connect (nullptr)) return false;
-        const int code = web.getStatusCode();
-        if (code != 200 && code != 206 && code != 0) return false;
+        if (expected <= 0) return false;                 // the GRAND manifest always supplies the size
+        const juce::int64 chunk = 256LL * 1024 * 1024;   // 256 MiB - well under the host's ~1 GB cap
 
         dest.deleteFile();
         juce::FileOutputStream out (dest);
         if (! out.openedOk()) return false;
+
         juce::HeapBlock<char> buf (1 << 16);
-        const juce::int64 total = expected > 0 ? expected : web.getTotalLength();
         juce::int64 done = 0;
-        while (! web.isExhausted())
+        while (done < expected)
         {
-            auto* self = safe.getComponent();
-            if (self == nullptr || self->cancel) { out.flush(); dest.deleteFile(); return false; }
-            const int n = web.read (buf, 1 << 16);
-            if (n <= 0) break;
-            out.write (buf, (size_t) n);
-            done += n;
-            if (total > 0) setStatusPct (safe, dest.getFileName(), (int) (100.0 * (double) done / (double) total));
+            const juce::int64 start = done;
+            const juce::int64 end   = juce::jmin (start + chunk, expected) - 1; // inclusive
+            const juce::int64 want  = end - start + 1;
+            const juce::String range = "bytes=" + juce::String (start) + "-" + juce::String (end);
+
+            bool chunkOk = false;
+            for (int attempt = 0; attempt < 3 && ! chunkOk; ++attempt)
+            {
+                auto* self = safe.getComponent();
+                if (self == nullptr || self->cancel) { out.flush(); dest.deleteFile(); return false; }
+
+                out.setPosition (start);               // (re)write this slice from its start
+                out.truncate();
+
+                juce::WebInputStream web (juce::URL (url), false);
+                web.withExtraHeaders ("User-Agent: GRAB\r\nRange: " + range);
+                web.withConnectionTimeout (20000);
+                web.withNumRedirectsToFollow (6);
+                if (! web.connect (nullptr)) continue;  // transient - retry this slice
+
+                const int code = web.getStatusCode();
+                // Require the server to honour the Range (206). A 200 is only safe when this one
+                // slice is the whole file; otherwise the host would send capped full content.
+                const bool wholeFile = (start == 0 && want == expected);
+                if (! (code == 206 || (code == 200 && wholeFile)))
+                {
+                    if (code >= 400) return false;      // hard error - give up
+                    continue;                           // unexpected - retry
+                }
+
+                juce::int64 got = 0;
+                bool readErr = false;
+                while (got < want)
+                {
+                    auto* s2 = safe.getComponent();
+                    if (s2 == nullptr || s2->cancel) { out.flush(); dest.deleteFile(); return false; }
+                    const int n = web.read (buf, (int) juce::jmin ((juce::int64) (1 << 16), want - got));
+                    if (n <= 0) { readErr = true; break; }
+                    out.write (buf, (size_t) n);
+                    got += n;
+                    setStatusPct (safe, dest.getFileName(), (int) (100.0 * (double) (start + got) / (double) expected));
+                }
+                if (! readErr && got == want) { done = start + want; chunkOk = true; }
+            }
+            if (! chunkOk) { out.flush(); dest.deleteFile(); return false; }
         }
         out.flush();
-        return done > 0 && (expected <= 0 || done == expected);
+        return done == expected;
     }
 
     static juce::String sha256Of (const juce::File& f)
@@ -452,11 +489,11 @@ private:
 
        #if JUCE_WINDOWS
         juce::String s;
-        s << "Use balenaEtcher (recommended) or Win32 Disk Imager — GRAB does not write the card itself.\r\n"
+        s << "Use balenaEtcher (recommended) or Win32 Disk Imager - GRAB does not write the card itself.\r\n"
           << "In Etcher: Flash from file -> select the image -> select your card-reader drive -> Flash.\r\n"
           << "In Win32 Disk Imager: set the file filter to *.* to see the .data/.img, pick the card's drive\r\n"
           << "letter (NOT your system drive!), then Write. Afterwards Windows may offer to 'format' the\r\n"
-          << "card — always click Cancel, never format.\r\n\r\n"
+          << "card - always click Cancel, never format.\r\n\r\n"
           << "  Blue  -> " << blue.getFullPathName()   << "\r\n"
           << "  Yellow-> " << yellow.getFullPathName() << "\r\n";
         if (auto hints = removableHints(); hints.isNotEmpty())
@@ -470,14 +507,14 @@ private:
           + "Then insert the OTHER card and repeat with the Yellow image:\r\n\r\n"
           + "  diskutil unmountDisk /dev/diskN\r\n"
           + "  sudo dd if=\"" + yellow.getFullPathName() + "\" of=/dev/rdiskN bs=131072\r\n\r\n"
-          + "Double-check diskN each time — dd to the wrong disk will wipe it. (rdiskN is faster than diskN.)";
+          + "Double-check diskN each time - dd to the wrong disk will wipe it. (rdiskN is faster than diskN.)";
        #else
         return juce::String (
             "Run `lsblk` to find your card's /dev/sdX, then (replacing sdX):\r\n\r\n")
           + "  sudo dd if=\"" + blue.getFullPathName()   + "\" of=/dev/sdX bs=131072 status=progress conv=fsync\r\n\r\n"
           + "Then insert the OTHER card and repeat with the Yellow image:\r\n\r\n"
           + "  sudo dd if=\"" + yellow.getFullPathName() + "\" of=/dev/sdX bs=131072 status=progress conv=fsync\r\n\r\n"
-          + "Double-check sdX each time — dd to the wrong disk will wipe it.";
+          + "Double-check sdX each time - dd to the wrong disk will wipe it.";
        #endif
     }
 
@@ -499,13 +536,13 @@ private:
         s << "This recovers a first-generation Seaboard GRAND whose sound engine won't start "
           << "(sound-dial LED spinning forever, not seen by Dashboard/Equator, but still works as a "
           << "USB-MIDI controller). The GRAND is a small onboard-Linux computer, so this is not a MIDI "
-          << "fix — you'll re-image its two internal microSD cards with ROLI's official images, then GRAB "
+          << "fix - you'll re-image its two internal microSD cards with ROLI's official images, then GRAB "
           << "walks you through fitting them.\n\n";
         if (disclaimer.isNotEmpty())
             s << disclaimer << "\n\n";
         s << "You'll need: a Torx M4 screwdriver, a microSD card reader, and the two cards from the unit "
           << "(or two spare cards, each 4 GB or larger).\n\n"
-          << "To unlock the official images, enter your GRAND's serial (the SBG-… number on the unit's "
+          << "To unlock the official images, enter your GRAND's serial (the SBG-... number on the unit's "
           << "plate) below.";
         if (! product.isEmpty() && product.containsIgnoreCase ("grand"))
             s << "\n\n(Connected device: " << product << ".)";
@@ -520,11 +557,11 @@ private:
         for (auto& e : files)
         {
             const bool ok = verified.count (e.id) > 0;
-            s << "  • " << e.name << "  (" << e.role << " → " << e.slot << ", "
+            s << "  - " << e.name << "  (" << e.role << " -> " << e.slot << ", "
               << juce::File::descriptionOfSizeInBytes (e.bytes) << ")"
-              << (ok ? "   ✓ verified" : "") << "\n";
+              << (ok ? "   verified" : "") << "\n";
         }
-        s << "\nTotal ~5.4 GB — a large download; pick a folder with room. These images are ROLI/Luminary "
+        s << "\nTotal ~5.4 GB - a large download; pick a folder with room. These images are ROLI/Luminary "
           << "property, for your own GRAND's recovery; please don't redistribute them.";
         return s;
     }
@@ -532,10 +569,10 @@ private:
     juce::String writeText() const
     {
         return juce::String (
-            "Images verified. Now write each image to a microSD card with a trusted imager — GRAB does NOT "
+            "Images verified. Now write each image to a microSD card with a trusted imager - GRAB does NOT "
             "write the card itself, because selecting the wrong disk would erase it.\n\n"
             "Write the Blue image to one card and the Yellow image to the other. Either card can be 4 GB or "
-            "larger. Keep track of which is which — Blue goes in the top slot, Yellow in the bottom.");
+            "larger. Keep track of which is which - Blue goes in the top slot, Yellow in the bottom.");
     }
 
     juce::String hardwareText() const
@@ -544,7 +581,7 @@ private:
             "Fitting the cards (full steps are in ROLI's repair PDF):\n\n"
             "1. Unplug everything. With a Torx M4, remove the 13 countersunk screws (and brass feet) from "
             "the underside and lift the chassis carefully, keywave side up.\n"
-            "2. Lift the top chassis near the sound dial and DISCONNECT the blue sound-dial wire first — "
+            "2. Lift the top chassis near the sound dial and DISCONNECT the blue sound-dial wire first - "
             "then the top lifts off, exposing the PCB.\n"
             "3. Remove the REX module (keep its blue foam heat-sink pad). Cards may be taped down.\n"
             "4. Fit the written cards: BLUE in the top slot (SD1), YELLOW in the bottom slot (SD2).\n"
@@ -557,7 +594,7 @@ private:
     {
         return juce::String (
             "That's it. Reconnect the GRAND over USB and open ROLI Dashboard (or GRAB) to confirm it's "
-            "recognised — if GRAB reads its settings, the engine is back.\n\n"
+            "recognised - if GRAB reads its settings, the engine is back.\n\n"
             "If the sound dial still spins after the ~1-minute update cycle, re-check that both cards were "
             "written to completion (Blue in top / Yellow in bottom) and seated fully, and that the sound-dial "
             "wire is reconnected.");
