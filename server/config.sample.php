@@ -11,6 +11,9 @@ return [
     'pass'       => 'CHANGE_ME',
     'writeToken' => '',               // optional X-Grab-Token to require on POSTs
     'exportToken' => '',              // set a long random secret to enable GET /export
+    'grandMediaDir' => '',            // absolute path OUTSIDE the web root holding the GRAND
+                                      // recovery images (seaboard-os-2.0.0(Blue).data,
+                                      // seaboard-os-2.0.0(Yellow).img). Enables GET /grand download.
 ];
 
 // (B) Reuse your existing private credentials so no secrets live in the web root.

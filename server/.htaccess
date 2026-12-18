@@ -6,6 +6,7 @@ RewriteRule ^names/?$       names.php       [L]
 RewriteRule ^diagnostics/?$ diagnostics.php [L]
 RewriteRule ^captures/?$    captures.php    [L]
 RewriteRule ^export/?$      export.php      [L]
+RewriteRule ^grand/?$       grand.php       [L]
 
 # Never serve the DB credentials.
 <Files "config.php">
