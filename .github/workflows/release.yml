@@ -47,6 +47,14 @@ jobs:
             libxinerama-dev libxrandr-dev libxrender-dev libfreetype6-dev \
             libfontconfig1-dev libglu1-mesa-dev mesa-common-dev
 
+      - name: Install NSIS (Windows)
+        if: runner.os == 'Windows'
+        shell: bash
+        # Must run BEFORE Configure: CMake's find_program(MAKENSIS_EXE) runs at
+        # configure time and only creates the 'package-windows' target if makensis
+        # is already present. GitHub's windows runners do not ship NSIS.
+        run: choco install nsis -y --no-progress
+
       - name: Cache fetched deps (JUCE)
         uses: actions/cache@v4
         with:
@@ -71,12 +79,9 @@ jobs:
       - name: Build Windows installer (NSIS, unsigned)
         if: runner.os == 'Windows'
         shell: bash
-        run: |
-          set -e
-          # GitHub's windows runners ship NSIS, but install to be safe; CMake finds
-          # makensis via its HINTS (C:/Program Files (x86)/NSIS). Unsigned for v1.0.
-          choco install nsis -y --no-progress || true
-          cmake --build build --config Release --target package-windows
+        # NSIS was installed before Configure, so the 'package-windows' target exists.
+        # Unsigned for v1.0 (Authenticode signing wired later).
+        run: cmake --build build --config Release --target package-windows
 
       - name: Package
         shell: bash
