@@ -13,10 +13,23 @@ instruments configurable and self-documents their protocol.
        alt="GRAB configuring a Seaboard Block in its FabFilter-style UI: one 5D sensitivity graph overlaying all five curves with live keypress dots, a Min/Sensitivity/Max inspector, the device drawing with touch rings, and MIDI output / expression / keyboard / play-mode cards below.">
 </p>
 
-## Where it's at — v0.2.4
-A **rebuilt interface (UI V2)** — a FabFilter-style studio layout designed by *fictionfred* — on top
-of **live editing**, a unified **Preset** menu, **factory reset** for Blocks, and now **firmware
-archival + flashing** — on **Windows, macOS and Linux**.
+## Where it's at — v1.0
+The first **v1.0** release: proper **installers for Windows, macOS and Linux**, **Seaboard GRAND**
+support (settings + guided microSD recovery), a **rebuilt interface (UI V2)** — a FabFilter-style studio
+layout designed by *fictionfred* — on top of **live editing**, a unified **Preset** menu, **factory
+reset** for Blocks, and **firmware archival + flashing**.
+
+**New in v1.0 — first public release:**
+- **One-click installers for all three OSes.** A **Windows installer (`.exe`)**, a **macOS `.dmg`**
+  (drag to Applications), and a **Linux `AppImage`** (download, `chmod +x`, run) — no more loose binaries.
+  Unsigned for v1.0 (code-signing wired later). Grab them from the
+  [latest release](../../releases/latest).
+- **Seaboard GRAND recovery & docs.** A gated, guided **microSD recovery** flow for first-gen GRANDs that
+  won't boot (re-image the onboard system cards), plus the GRAND's own [GRAND.md](GRAND.md) write-up. GRAB
+  already reads/writes GRAND settings (GRAND 62 confirmed).
+- **Donate** (*Advanced ▸*). GRAB is free and open — an optional in-app donate button (demix.me / Stripe)
+  if you'd like to help keep it maintained.
+- **App icon + wordmark**, and the "how you can help" prompt moved off launch into the Advanced menu.
 
 **New in v0.2.0 — firmware archival & flashing:**
 - **Account-free firmware download.** GRAB fetches ROLI's signed firmware directly, using a logged-in
