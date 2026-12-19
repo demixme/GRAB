@@ -8,6 +8,10 @@ instruments configurable and self-documents their protocol.
 > The name nods to the devices it targets: **G**rand, **R**ise, **A**irwave,
 > **B**lock (and the rest of the BLOCKS family).
 
+GRAB is **free and open-source**. If it's useful to you and you'd like to help keep
+it maintained, donations are welcome (entirely optional) at
+**[demix.me/donate](https://www.demix.me/donate?src=github)**.
+
 <p align="center">
   <img src="docs/grab-screenshot.png" width="560"
        alt="GRAB configuring a Seaboard Block in its FabFilter-style UI: one 5D sensitivity graph overlaying all five curves with live keypress dots, a Min/Sensitivity/Max inspector, the device drawing with touch rings, and MIDI output / expression / keyboard / play-mode cards below.">
