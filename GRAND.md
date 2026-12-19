@@ -264,5 +264,7 @@ committed).
 - **BabeleDunnit / Fishbonecreek** — Dashboard↔GRAND 62 captures that cracked the config
   ([issue #6](../../issues/6)).
 - **maximaliks-hub** — GRAND Stage teardown + dead-engine wire capture (issue #6).
+- **Liz** — knowledge and understanding of the GRAND's onboard microSD system, which shaped the
+  recovery flow.
 - ROLI Dashboard manual (chapter 5) and `.mode` preset files (local install), decoded here.
 - The shared Seaboard RISE `0x78` / RPN / NRPN base protocol: **[RISE-GRAND.md](RISE-GRAND.md)**.

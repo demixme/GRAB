@@ -533,6 +533,8 @@ GRAB is built by the community. In particular:
 - **[BabeleDunnit](https://github.com/BabeleDunnit)** contributed the full **Seaboard GRAND**
   Dashboard capture that cracked the GRAND configuration — confirming it is the RISE `0x78`
   protocol and letting GRAB map its reply and controls ([issue #6](../../issues/6)).
+- **Liz** shared knowledge and understanding of the first-edition **Seaboard GRAND's onboard microSD
+  system**, which shaped GRAB's guided **GRAND recovery** flow ([GRAND.md](GRAND.md)).
 - **[lluisgerard](https://github.com/lluisgerard)** confirmed **Piano M / LUMI Keys** support on
   hardware (including a chained pair), added the **editable key-colour picker** ([PR #8](../../pull/8)),
   and contributed a full **Piano M Dashboard capture** that verified the complete config map and
