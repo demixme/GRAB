@@ -83,3 +83,7 @@ jobs:
           name: GRAB-${{ matrix.name }}
           path: dist
           if-no-files-found: error
+          # Short retention: these are per-commit CI build checks, not releases
+          # (the real installers live on the GitHub Release). Keeps Actions
+          # storage from accumulating.
+          retention-days: 5
