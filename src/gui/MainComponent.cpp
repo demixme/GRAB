@@ -692,7 +692,12 @@ MainComponent::MainComponent()
         m.addSeparator();
         m.addItem (4, "How you can help...");
         m.addItem (17, "Donate to GRAB...");         // voluntary donation; opens the demix.me donate page in the browser
-        m.showMenuAsync (juce::PopupMenu::Options().withTargetComponent (advancedBtn),
+        // advancedBtn is a hidden, zero-size logic owner on the bento pages (it's reached through the
+        // Tools menu), and a popup anchored to a zero-size component never shows. Anchor to the visible
+        // Tools icon in that case.
+        juce::Component* anchor = advancedBtn.getWidth() > 0 ? static_cast<juce::Component*> (&advancedBtn)
+                                                             : static_cast<juce::Component*> (&toolsIconBtn);
+        m.showMenuAsync (juce::PopupMenu::Options().withTargetComponent (anchor),
             [this] (int r)
             {
                 if      (r == 1) openCaptureWindow();
