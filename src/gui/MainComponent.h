@@ -345,7 +345,7 @@ private:
     // Touch-surface listening for the live rings. Hold a Block::Ptr to each listened block so its
     // touch surface stays alive until we removeListener, even if the block leaves the topology.
     std::vector<roli::Block::Ptr> listenedBlocks;
-    struct TouchGeom { int index; int count; float w, h; }; // block's place in the chain + its size
+    struct TouchGeom { int index; int count; float w, h; int rotation = 0; }; // block's place in the chain + its size + 90-degree CW steps from master
     std::map<roli::Block::UID, TouchGeom> touchGeometry;
     juce::CriticalSection touchGeomLock;
     // Strike per live touch id: the device's initial contact velocity (zVelocity on the touch-start,
