@@ -478,6 +478,8 @@ block. The GUI writes logs to a per-user dir: `%APPDATA%\GRAB\logs` on Windows,
   schema (contribute what your device reports, to a store at demix.me).
 - [PATCHES.md](PATCHES.md) — the vendored-library patches.
 - [CONTRIBUTING.md](CONTRIBUTING.md) — how to help, especially with new devices.
+- [ROLI-ADMINISTRATION.md](ROLI-ADMINISTRATION.md) — the public Companies House record of
+  Luminary ROLI Limited entering administration (the backdrop to this preservation work).
 
 ## Contributing — and how the "self-learn" store works
 GRAB gets better the more devices people point it at. Several ways to help, all
