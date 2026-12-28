@@ -7,7 +7,46 @@ concrete reason the preservation work in this project matters now (see
 [PRESERVATION.md](PRESERVATION.md) and the README). This note records the
 public-record facts so owners have an accurate, sourced picture — not rumour.
 
-> **Everything below is taken from the public UK Companies House record.** It is
+## Background — ROLI in brief
+
+*This section is background from public press and reference sources (listed under
+[Sources](#sources)). Unlike the Companies House facts that follow, it is
+secondary reporting, and some figures differ between outlets — these are noted.*
+
+ROLI was founded in **2009** by pianist **Roland Lamb**, growing out of his work at
+London's Royal College of Art, where he conceived the **Seaboard** — a soft,
+continuous keyboard surface for MPE-style expressive playing. After early angel
+funding (2012), the company shipped its first instrument, the **Seaboard GRAND**,
+then released the **Seaboard RISE** (2015), the modular **BLOCKS** system (2016),
+and the **LUMI Keys** illuminated learning keyboard (2019).
+
+ROLI raised substantial venture capital through the 2010s — a **$12.8m Series A**
+(2014) led by Balderton Capital (with FirstMark Capital and Universal Music), and a
+**$27m Series B** (2016) led by Foundry Group (with Founders Fund, BGF Ventures,
+Index Ventures and others), plus later debt funding. Reported lifetime totals vary
+by source (figures around **$44m–$76m** have been cited).
+
+### Two administrations (2021 and 2026)
+
+There have been **two** separate insolvencies, involving **two different legal
+entities** — which is why the Companies House record for *this* administration
+shows a company incorporated in 2021:
+
+- **2021 — the original company.** *ROLI Ltd* entered UK administration in 2021.
+  Its IP, brands, products and much of its staff (~70 people reported) transferred
+  to a newly formed company, initially branded **Luminary**, co-founded by Roland
+  Lamb. That successor is **Luminary ROLI Limited** (number 13407346) —
+  incorporated **18 May 2021** as *SHOO 662 Limited* and renamed that August,
+  consistent with the register below. The relaunch pivoted toward the LUMI
+  piano-learning product and raised roughly **£5m / $6.85m** led by Hoxton Ventures.
+- **2026 — the successor company.** *Luminary ROLI Limited* itself has now entered
+  administration — the subject of this note. Reporting indicates lender
+  **TriplePoint** filed a notice of intention to appoint administrators in mid-2026;
+  the register shows founder **Roland Lamb** ceased to be a director in **April
+  2026**; and the administration is recorded as starting **20 October 2026**.
+
+> **The company and administration details below are taken from the public UK
+> Companies House record.** It is
 > factual filing data, not analysis, and it will change as the administration
 > proceeds. No cause, blame, or prediction is offered or implied. Figures and
 > dates are quoted as shown on the register. **Snapshot date: 28 December 2026.**
@@ -118,3 +157,14 @@ accessed 28 December 2026:
 The register is the authoritative, live source; this note is a dated snapshot and
 should be checked against Companies House for the current position. Only page 1 of
 the filing history (of three) was captured here, so older entries are omitted.
+
+### Background sources (secondary)
+
+The "Background" section above draws on public press and reference reporting, which
+is secondary and occasionally inconsistent on figures:
+
+- MusicRadar — "ROLI goes into administration; CEO Roland Lamb launches new music tech company, Luminary" (2021) <https://www.musicradar.com/news/roli-administration-luminary>
+- Engadget — "Musical instrument company Roli files for administration, will relaunch as Luminary" (2021) <https://www.engadget.com/musical-instrument-company-roli-files-for-administration-relaunches-as-luminary-073636314.html>
+- Music Ally — "Roli files for administration but will return as Luminary" (2021) <https://musically.com/2021/09/03/roli-administration-return-luminary/>
+- Wikipedia — "ROLI" (company history, funding rounds, and the 2021 and 2026 developments) <https://en.wikipedia.org/wiki/ROLI>
+- Synth Anatomy — "ROLI is facing serious financial difficulties for the second time" (Oct 2026) <https://synthanatomy.com/2026/10/roli-is-facing-serious-financial-difficulties-for-the-second-time.html>
