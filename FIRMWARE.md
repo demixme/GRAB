@@ -32,7 +32,7 @@ images:
 | Product name (on the server) | Image id (`I:`) | Version | File | Devices | Family |
 |---|---|---|---|---|---|
 | `Seaboard Block` | `seaboard` | 1.4.3 | `BLOCKS seaboard 1.4.3 RC.syx` | Seaboard Block | BLOCKS |
-| `Live` / `Loop` / `Touch` / `Control Block` | `control` | 0.1.2 | `BLOCKS control 0.1.2.syx` | Live / Loop / Touch (one shared image) | BLOCKS |
+| `Live` / `Loop` / `Touch` / `Control Block` | `control` | 1.1.0 | `BLOCKS control 1.1.0.syx` | Live / Loop / Touch (one shared image) | BLOCKS |
 | `LUMI Keyboard` | `lightkey` | 1.3.9 | `BLOCKS lightkey 1.3.9.syx` | LUMI Keyboard / Piano M | BLOCKS |
 | `Lightpad M` | `padmini` | 0.1.2 | `BLOCKS padmini 0.1.2.syx` | Lightpad (Block) M | BLOCKS |
 | `Seaboard RISE` | — | 1.1.8 | `MAIN_1.1.8.syx` | Seaboard RISE (49) | RISE |

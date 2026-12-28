@@ -308,7 +308,7 @@ flash-family detail is in [FIRMWARE.md](FIRMWARE.md).
 | Device | Server product name | Latest | Image id (`I:`) | File |
 |--------|---------------------|--------|-----------------|------|
 | Seaboard Block            | `Seaboard Block`  | `1.4.3`      | `seaboard` | `BLOCKS seaboard 1.4.3 RC.syx` |
-| Live / Loop / Touch / Control Block | `Live`/`Loop`/`Touch`/`Control Block` | `0.1.2` | `control` | `BLOCKS control 0.1.2.syx` |
+| Live / Loop / Touch / Control Block | `Live`/`Loop`/`Touch`/`Control Block` | `1.1.0` | `control` | `BLOCKS control 1.1.0.syx` |
 | LUMI Keyboard / Piano M   | **`LUMI Keyboard`** | `1.3.9`    | `lightkey` | `BLOCKS lightkey 1.3.9.syx`    |
 | Lightpad (Block) M        | **`Lightpad M`**  | `0.1.2`      | `padmini`  | `BLOCKS padmini 0.1.2.syx`     |
 | Seaboard RISE (49)        | `Seaboard RISE`   | `1.1.8`      | (none)     | `MAIN_1.1.8.syx`               |
