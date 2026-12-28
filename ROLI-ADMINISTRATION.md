@@ -32,13 +32,17 @@ There have been **two** separate insolvencies, involving **two different legal
 entities** — which is why the Companies House record for *this* administration
 shows a company incorporated in 2021:
 
-- **2021 — the original company.** *ROLI Ltd* entered UK administration in 2021.
-  Its IP, brands, products and much of its staff (~70 people reported) transferred
-  to a newly formed company, initially branded **Luminary**, co-founded by Roland
-  Lamb. That successor is **Luminary ROLI Limited** (number 13407346) —
-  incorporated **18 May 2021** as *SHOO 662 Limited* and renamed that August,
-  consistent with the register below. The relaunch pivoted toward the LUMI
-  piano-learning product and raised roughly **£5m / $6.85m** led by Hoxton Ventures.
+- **2021 — the original company.** *ROLI Ltd* (number **07044888**, incorporated
+  2009) entered UK administration in 2021. Its IP, brands, products and much of its
+  staff (~70 people reported) transferred to a newly formed company, initially
+  branded **Luminary**, co-founded by Roland Lamb. That successor is **Luminary ROLI
+  Limited** (number 13407346) — incorporated **18 May 2021** as *SHOO 662 Limited*
+  and renamed that August, consistent with the register below. The relaunch pivoted
+  toward the LUMI piano-learning product and raised roughly **£5m / $6.85m** led by
+  Hoxton Ventures. (The original ROLI Ltd was in administration from 31 August 2021
+  and was dissolved on 13 December 2023 — see
+  [The earlier administration](#the-earlier-administration--roli-ltd-20212023) for
+  the primary record.)
 - **2026 — the successor company.** *Luminary ROLI Limited* itself has now entered
   administration — the subject of this note. Reporting indicates lender
   **TriplePoint** filed a notice of intention to appoint administrators in mid-2026;
@@ -65,7 +69,7 @@ shows a company incorporated in 2021:
 | **Nature of business (SIC)** | 32200 — Manufacture of musical instruments; 62090 — Other IT service activities |
 | **Accounts** | Overdue. Last accounts made up to 30 June 2024; next due 23 September 2026 |
 
-## The administration
+## The current administration — Luminary ROLI Limited (2026)
 
 Companies House records **one insolvency case** against the company, "In
 administration", with the administration recorded as having **started on
@@ -96,7 +100,49 @@ progress reports, any extension of the administration, any move to liquidation
 or dissolution, and any notice of a creditors' decision. These may appear in
 later filings.
 
-## Timeline of relevant filings (2024–2026)
+## The earlier administration — ROLI Ltd (2021–2023)
+
+The **original** company — **ROLI Ltd** — went into administration in 2021 and was
+ultimately dissolved. This is a *different* legal entity from Luminary ROLI Limited
+(above); its assets and brand passed to the successor in 2021. Its Companies House
+record:
+
+| | |
+|---|---|
+| **Company** | ROLI LTD. |
+| **Company number** | 07044888 |
+| **Incorporated** | 15 October 2009 (originally *LAMBDE LTD*; renamed 3 May 2013) |
+| **Status** | **Dissolved** (13 December 2023) |
+| **Administration** | 31 August 2021 – 13 September 2023 |
+| **Administrators** | Gordon Thomson and Damian Webb (25 Farringdon Street, London, EC4A 4AB) |
+| **SIC** | 32200 — Manufacture of musical instruments; 62090 — Other IT services (same as the successor) |
+
+The sequence on the register:
+
+| Date filed | Form | Description |
+|---|---|---|
+| 13 Sep 2021 | AM01 | Appointment of an administrator (administration recorded as effective 31 August 2021) |
+| 13 Sep 2021 | AM03 | Statement of administrator's proposal |
+| 14 Sep 2021 | AD01 | Registered office changed (2 Glebe Road, London E8 4BD → 25 Farringdon Street) |
+| 6 Oct 2021 | AM06 | Notice of deemed approval of proposals |
+| 4 Apr 2022 | AM10 | Administrator's progress report |
+| 9 Aug 2022 | AM19 | Notice of extension of the administration period |
+| 5 Oct 2022 | AM10 | Administrator's progress report |
+| 25 Mar 2023 | MR04 | Satisfaction of charge (in full) |
+| 12 Apr 2023 | AM10 | Administrator's progress report |
+| 13 Sep 2023 | AM23 | Notice of move from administration to dissolution |
+| 13 Dec 2023 | GAZ2 | Final Gazette — company dissolved |
+
+> One wording note on the record: the final Gazette entry (GAZ2) is described as
+> "dissolved following liquidation", while the insolvency tab and the move notice
+> (AM23) describe the route as administration → dissolution. Both are recorded as
+> shown; the register does not reconcile them, and no separate liquidation (CVL/CVA)
+> case appears on the pages captured.
+
+**Damian Webb** appears as an administrator in **both** the 2021 (ROLI Ltd) and
+2026 (Luminary ROLI Limited) administrations.
+
+## Timeline of relevant filings — Luminary ROLI Limited (2024–2026)
 
 Newest first. Routine filings are summarised; this is not the complete history.
 
@@ -153,6 +199,13 @@ accessed 28 December 2026:
 - Filing history — <https://find-and-update.company-information.service.gov.uk/company/13407346/filing-history>
 - Officers — <https://find-and-update.company-information.service.gov.uk/company/13407346/officers>
 - Insolvency — <https://find-and-update.company-information.service.gov.uk/company/13407346/insolvency>
+
+Public UK Companies House record for the original **ROLI LTD. (07044888)**,
+accessed 28 December 2026:
+
+- Overview — <https://find-and-update.company-information.service.gov.uk/company/07044888>
+- Filing history — <https://find-and-update.company-information.service.gov.uk/company/07044888/filing-history>
+- Insolvency — <https://find-and-update.company-information.service.gov.uk/company/07044888/insolvency>
 
 The register is the authoritative, live source; this note is a dated snapshot and
 should be checked against Companies House for the current position. Only page 1 of
