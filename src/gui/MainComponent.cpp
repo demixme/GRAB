@@ -1692,7 +1692,8 @@ void MainComponent::setTouchListening (const std::vector<roli::Block::UID>& memb
                 {
                     ts->addListener (this);
                     listenedBlocks.push_back (b);   // keep the block (and its surface) alive
-                    geom[b->uid] = { i, n, (float) juce::jmax (1, b->getWidth()), (float) juce::jmax (1, b->getHeight()) };
+                    geom[b->uid] = { i, n, (float) juce::jmax (1, b->getWidth()), (float) juce::jmax (1, b->getHeight()),
+                                     ((b->getRotation() % 4) + 4) % 4 };
                 }
     }
 
@@ -1749,7 +1750,18 @@ void MainComponent::touchChanged (roli::TouchSurface&, const roli::TouchSurface:
     // Feed every live view: the device graphic, the drawing-tile keystroke map, and the big Live-keys
     // strip (Fred keeps the device graphic live while Live keys is open).
     const int fingerId = (int) (((juce::uint32) t.blockUID * 131u) ^ (juce::uint32) t.index);
-    keyboardView.setTouch ((juce::uint64) t.blockUID, (int) t.index, nx, ny, z, strike, t.isTouchEnd);
+    // A Lightpad rotated relative to the master auto-rotates its own touch coordinates (setAutoRotate),
+    // so (nx, ny) are already in the master's frame. KeyboardView rotates the whole tile - art AND touch
+    // markers - by getRotation(), which would turn the touches a second time. Undo that here (rotate
+    // counter-clockwise by the same steps) so the marker lands under the finger.
+    float vx = nx, vy = ny;
+    for (int r = 0; r < g.rotation; ++r)
+    {
+        const float px = vx;
+        vx = vy;
+        vy = 1.0f - px;
+    }
+    keyboardView.setTouch ((juce::uint64) t.blockUID, (int) t.index, vx, vy, z, strike, t.isTouchEnd);
     keystrokeMap.setTouch (fingerId, nx, ny, z, strike, glide, t.isTouchEnd);
     liveStrip.setTouch    (fingerId, nx, ny, z, strike, glide, t.isTouchEnd);
 
