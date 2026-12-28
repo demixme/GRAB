@@ -139,14 +139,18 @@ jobs:
           fi
           ls -la dist
 
-      # Always attach the built artifacts to the run, so a dry run (and a real one)
-      # leaves the installers downloadable from the Actions page for inspection.
-      - name: Upload installers as workflow artifacts
+      # Attach the built installers to the run ONLY for a dry run, so they're
+      # downloadable from the Actions page for inspection. A real release
+      # publishes them to the GitHub Release (below), so uploading them as
+      # workflow artifacts too would just waste Actions storage.
+      - name: Upload installers as workflow artifacts (dry run only)
+        if: github.event.inputs.dry_run == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: GRAB-${{ matrix.name }}
           path: dist/*
           if-no-files-found: warn
+          retention-days: 7
 
       - name: Publish to GitHub Release
         if: github.event.inputs.dry_run != 'true'
