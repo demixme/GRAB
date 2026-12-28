@@ -114,7 +114,7 @@ record:
 | **Incorporated** | 15 October 2009 (originally *LAMBDE LTD*; renamed 3 May 2013) |
 | **Status** | **Dissolved** (13 December 2023) |
 | **Administration** | 31 August 2021 – 13 September 2023 |
-| **Administrators** | Gordon Thomson and Damian Webb (25 Farringdon Street, London, EC4A 4AB) |
+| **Administrators** | Gordon Thomson and Damian Webb, **RSM Restructuring Advisory LLP** (25 Farringdon Street, London, EC4A 4AB) |
 | **SIC** | 32200 — Manufacture of musical instruments; 62090 — Other IT services (same as the successor) |
 
 The sequence on the register:
@@ -139,8 +139,59 @@ The sequence on the register:
 > shown; the register does not reconcile them, and no separate liquidation (CVL/CVA)
 > case appears on the pages captured.
 
-**Damian Webb** appears as an administrator in **both** the 2021 (ROLI Ltd) and
-2026 (Luminary ROLI Limited) administrations.
+### Background and causes — from the administrators' proposals
+
+The Joint Administrators' proposals (**RSM Restructuring Advisory LLP**, dated
+7 September 2021) set out the company's history and why it failed. The following is
+drawn from that document — itself a public Companies House filing (the AM03 above).
+
+**The company.** ROLI Ltd was incorporated on 15 October 2009 by founder and CEO
+**Roland Lamb** as a music-technology business making hardware and software
+instruments. Lamb invented a patented "SEA interface", which he built into the
+Seaboard. The proposals record that the company raised **c£45m between March 2012
+and June 2017** to develop and launch the Seaboard GRAND, Seaboard RISE and BLOCKS,
+and a **further c£25m between October 2017 and July 2021** (including convertibles)
+to fund a shift from the professional to the consumer market. In **May 2018,
+TriplePoint Capital** acquired an existing £8m of venture debt and provided a further
+£2m plus access to £5m of working capital.
+
+**What went wrong.** In 2016/17 ROLI partnered with a major manufacturer for a
+global BLOCKS launch and produced **c90,000 units of consignment stock**, but the
+demand did not materialise — leaving cash tied up in inventory and **more than £10m
+owed to its contract manufacturer**. The consumer pivot eventually produced **LUMI
+Keys, launched on Kickstarter in June 2019** (raising over $2m), but manufacturing
+delays, returns and sustained cashflow problems persisted. ROLI cut headcount by
+c30% in late 2019 and had **shrunk to 67 employees by mid-2021** (under half its 2018
+size), with executives taking 25–30% pay cuts. It raised cash by selling assets —
+**BFD** (March 2020, $1.4m) and **Raw Materials Software** (April 2020, £1.2m) — and
+secured £4m via the Future Fund in July 2020, but a planned sale of another asset
+("SOUL") fell through, two separate investment rounds (each over £10m) failed to
+close, and an **HMRC liability rose to c£2.4m by July 2021**.
+
+**Trading history** (from the proposals; figures in £'000):
+
+| Period ending | Turnover | Gross profit | Net loss |
+|---|---|---|---|
+| 31 Dec 2017 (12m, filed) | 10,427 | 3,671 | (22,072) |
+| 30 Jun 2019 (18m, filed) | 11,348 | 4,052 | (32,948) |
+| 30 Jun 2021 (12m, mgmt accts) | 6,582 | 1,711 | (11,887) |
+
+No dividend was paid in any period; the company's bankers were **Silicon Valley Bank**.
+
+**The administration and pre-pack sale.** With no new backer secured and HMRC
+pressure mounting, the board engaged RSM on **16 July 2021** to run an accelerated
+sale. **Damian Webb and Gordon Thomson** (RSM Restructuring Advisory LLP) were
+appointed Joint Administrators by the directors on **31 August 2021**, and on the
+same day — in a **pre-packaged sale** — all of the company's business and assets were
+sold to **Luminary Roli Limited**, a party connected to ROLI through common director
+Roland Lamb (notification to creditors dated 7 September 2021). The administrators
+state the sale returned **£27m to the secured creditor** and secured the **68 jobs**
+then remaining, and achieved a better outcome for creditors than a winding-up.
+
+**Damian Webb**, of RSM, appears as an administrator in **both** the 2021 (ROLI Ltd)
+and 2026 (Luminary ROLI Limited) administrations. (The 2026 Companies House record
+does not name the administrators' firm, but their listed addresses — 25 Farringdon
+Street and 103 Colmore Row — are RSM's London and Birmingham offices.)
 
 ## Timeline of relevant filings — Luminary ROLI Limited (2024–2026)
 
@@ -204,8 +255,10 @@ Public UK Companies House record for the original **ROLI LTD. (07044888)**,
 accessed 28 December 2026:
 
 - Overview — <https://find-and-update.company-information.service.gov.uk/company/07044888>
-- Filing history — <https://find-and-update.company-information.service.gov.uk/company/07044888/filing-history>
+- Filing history (all 5 pages, 2009–2023) — <https://find-and-update.company-information.service.gov.uk/company/07044888/filing-history>
 - Insolvency — <https://find-and-update.company-information.service.gov.uk/company/07044888/insolvency>
+- Joint Administrators' proposals (AM03, RSM, filed 13 Sep 2021) — the source for the
+  background, trading figures and pre-pack sale above — <https://find-and-update.company-information.service.gov.uk/company/07044888/filing-history/MzMxMzExOTI5M2FkaXF6a2N4/document?format=pdf>
 
 The register is the authoritative, live source; this note is a dated snapshot and
 should be checked against Companies House for the current position. Only page 1 of
